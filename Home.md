@@ -1,18 +1,50 @@
-# nonchat wiki
+# nonchat Wiki
 
-Welcome to the main nonchat Wiki page! nonchat is a next generation plugin for managing chat on your server. This wiki is designed to provide you with all the information you need to understand, install, configure and use nonchat to its fullest potential.
+Welcome to the official nonchat wiki - your comprehensive guide to the most elegant chat solution for Minecraft servers.
 
-# About nonchat
+## Overview
 
-nonchat is the future of chat management for your server, providing a number of features to create a seamless chat experience for your server users. Whether you want to customize chat formats, send messages over a player's head, or provide users with private messaging, nonchat will help you do just that.
+nonchat is a feature-rich chat management plugin designed for Minecraft servers versions 1.20.4-1.21.4. It combines performance optimization with modern features to provide an enhanced chat experience.
 
-Here are some of the key features of nonchat:
- - **Customizable Chat Format:** Personalize the chat format as per your needs.
- - **Staff chat:** Adds additional chat for staff.
- - **Private Messaging:** Send private messages to other players with ease.
- - **HEX support:** All players can use hex colors(&#ffffff) in their messages. Configurations supports hex too.
- - **Fully Paper Compatible:** nonchat is fully compatible with Paper, and is optimized to provide the best performance.
- - **Chat bubbles:** Every message sent by a player will be displayed above his head.
- - **Auto broadcasting:** You can add auto broadcast messages in chat.
- - **Pings:** When a player writes ```@playerName```, the player with that nickname will receive an audio notification and a message will be displayed on the screen.
- - **Ban words:** You can add ban words which players cant sent in chat.
+## Why Choose nonchat?
+
+- **Performance Focused**: Built with server performance in mind
+- **Modern Architecture**: Supports latest Minecraft versions
+- **Simple Configuration**: Easy-to-understand YAML configuration
+- **Active Development**: Regular updates and new features
+- **Extensive Features**: From chat formatting to auto-broadcasting
+
+## Features
+
+### 🎨 Chat Formatting
+- Fully customizable chat format
+- HEX color support
+- LuckPerms integration for prefixes/suffixes
+- Vault support
+
+### 💬 Private Messaging System
+- Customizable private message format
+- Message spy functionality
+- Ignore system
+
+### 🔔 Additional Features
+- Chat bubbles above players' heads
+- Auto-broadcasting system
+- Word filter protection
+- Staff chat channel
+- Custom death messages
+
+## Installation
+
+1. Download nonchat from [Modrinth](https://modrinth.com/plugin/nonchat)
+2. Place the .jar file in your server's `plugins` folder
+3. Restart your server
+4. Configure the plugin in `plugins/nonchat/config.yml`
+
+## Configuration Guide
+
+### Basic Configuration
+```yaml
+debug: false
+chat-format: "{prefix} §f{sender}§r {suffix}§7: §f{message}"
+death-format: "{prefix} §f{player}§r {suffix}§f died"
