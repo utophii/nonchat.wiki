@@ -47,7 +47,7 @@ nonchat is a feature-rich chat management plugin designed for Minecraft servers 
 ```yaml
 debug: false
 chat-format: "{prefix} §f{sender}§r {suffix}§7: §f{message}"
-death-format: "{prefix} §f{player}§r {suffix}§f died"
+death-format: "{prefix} §f{player}§r {suffix}§f died"```
 
 ## Commands
 ### Command | Permission | Description
