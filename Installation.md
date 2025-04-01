@@ -4,7 +4,7 @@ Setting up nonchat on your server is quick and easy.
 
 ## Requirements
 
-- Minecraft server version 1.16 - 1.21.4
+- Minecraft server version 1.16 - 1.21.5
 - Paper, Spigot, Purpur, and Bukkit server software
 - Optional dependencies:
   - [ProtocolLib](https://www.spigotmc.org/resources/protocollib.1997/) (for enhanced chat bubbles)
