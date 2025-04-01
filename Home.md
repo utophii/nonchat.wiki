@@ -27,4 +27,4 @@ nonchat is a comprehensive chat management plugin for Minecraft servers, offerin
 - Staff chat and spy mode
 - DiscordSRV integration
 
-Compatible with Minecraft versions 1.16 - 1.21.4 on Paper, Spigot, Purpur, and Bukkit servers.
+Compatible with Minecraft versions 1.16 - 1.21.5 on Paper, Spigot, Purpur, and Bukkit servers.
