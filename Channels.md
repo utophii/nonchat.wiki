@@ -432,5 +432,3 @@ channels:
 - Verify the character is set correctly
 - Check for conflicts with other channels
 - Ensure the channel is enabled
-
-### Debug
