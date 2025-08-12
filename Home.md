@@ -4,8 +4,8 @@ Welcome to the official documentation for **nonchat** - the most elegant chat so
 
 ## 📋 Table of Contents
 
-- [Plugin Overview](Home.md)
-- [Installation & Setup](Installation.md)
+- [Plugin Overview](Home)
+- [Installation & Setup](Installation)
 - [Core Features](Features.md)
 - [Configuration](Configuration.md)
 - [Commands & Permissions](Commands.md)
