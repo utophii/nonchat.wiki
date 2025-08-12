@@ -230,7 +230,7 @@ Displays current connection latency with color coding:
 Shows the currently held item with detailed information:
 - Item name with rarity-based coloring
 - Hover text with enchantments and properties
-- Automatic detection of empty hands
+- Automatic detection of empty hands- [Developer API](API.md)
 
 **Example:** `Check out this [item]!` → `Check out this Diamond Sword!`
 
@@ -309,10 +309,10 @@ message-delivery:
 
 ## 📚 Related Documentation
 
-- [Configuration](Configuration.md) - Detailed configuration options
-- [Commands & Permissions](Commands.md) - Complete command reference
-- [Chat Channels](Channels.md) - Channel system documentation
-- [Interactive Placeholders](Placeholders.md) - Placeholder system details
+- [Configuration](Configuration) - Detailed configuration options
+- [Commands & Permissions](Commands) - Complete command reference
+- [Chat Channels](Channels) - Channel system documentation
+- [Interactive Placeholders](Placeholders) - Placeholder system details
 
 <div align="center">
   <img src="https://raw.githubusercontent.com/nonxedy/nonchat/main/assets/nonchat-logo.png" alt="nonchat Logo" width="100"/>
