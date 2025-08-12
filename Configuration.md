@@ -275,6 +275,13 @@ anti-ad:
 
 ## 🎨 Color Codes and Formatting
 
+### Minimessage Colors
+```yaml
+# Minimessage color format
+format: "<red>This is red text</red>"
+format: "<color:#FFAFFB>This is custom pink<color:#FFAFFB>"
+```
+
 ### HEX Colors
 ```yaml
 # HEX color format
