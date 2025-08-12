@@ -6,15 +6,14 @@ Welcome to the official documentation for **nonchat** - the most elegant chat so
 
 - [Plugin Overview](Home)
 - [Installation & Setup](Installation)
-- [Core Features](Features.md)
-- [Configuration](Configuration.md)
-- [Commands & Permissions](Commands.md)
-- [Chat Channels](Channels.md)
-- [Interactive Placeholders](Placeholders.md)
-- [Plugin Integration](Integration.md)
-- [Developer API](API.md)
-- [Frequently Asked Questions](FAQ.md)
-- [Troubleshooting](Troubleshooting.md)
+- [Core Features](Features)
+- [Configuration](Configuration)
+- [Commands & Permissions](Commands)
+- [Chat Channels](Channels)
+- [Interactive Placeholders](Placeholders)
+- [Plugin Integration](Integration)
+- [Frequently Asked Questions](FAQ)
+- [Troubleshooting](Troubleshooting)
 
 ## 🚀 Quick Start
 
