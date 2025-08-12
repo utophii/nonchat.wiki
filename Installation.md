@@ -188,10 +188,10 @@ If you encounter issues:
 ## 📝 Next Steps
 
 After completing the installation:
-1. Read about [Core Features](Features.md)
-2. Learn about [Configuration](Configuration.md) options
-3. Explore [Chat Channels](Channels.md) setup
-4. Check out [Interactive Placeholders](Placeholders.md)
+1. Read about [Core Features](Features)
+2. Learn about [Configuration](Configuration) options
+3. Explore [Chat Channels](Channels) setup
+4. Check out [Interactive Placeholders](Placeholders)
 
 <div align="center">
   <img src="https://raw.githubusercontent.com/nonxedy/nonchat/main/assets/nonchat-logo.png" alt="nonchat Logo" width="100"/>
