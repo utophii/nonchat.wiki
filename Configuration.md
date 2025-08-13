@@ -80,7 +80,7 @@ channels:
 | `enabled` | boolean | Whether the channel is active | `true` |
 | `display-name` | string | Name shown to players | `"Global Chat"` |
 | `format` | string | Chat message format | `"§7[%display%] %player%: {message}"` |
-| `radius` | number/string | Chat range in blocks | `-1` (global), `100` (local), `"world"` |
+| `radius` | number/string | Chat range in blocks | `-1` (global), `100` (local), `world` |
 | `character` | char | Channel trigger character | `'!'`, `'@'`, `''` (none) |
 | `send-permission` | string | Permission to send messages | `"nonchat.chat.global"` |
 | `receive-permission` | string | Permission to receive messages | `"nonchat.chat.global"` |
