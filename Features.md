@@ -7,6 +7,7 @@ nonchat offers a comprehensive set of features to enhance your server's chat exp
 ### Overview
 nonchat provides fully customizable chat formats with support for:
 - HEX colors (`&#FF0000` or `§x§F§F§0§0§0§0`)
+- [Minimessage colors](https://docs.advntr.dev/minimessage/format.html) (`<gradient:#FF0000>`)
 - Legacy Minecraft color codes (`§c`)
 - PlaceholderAPI placeholders
 - Custom formatting per channel
