@@ -5,9 +5,9 @@ This guide will help you install and configure nonchat on your Minecraft server.
 ## 📥 Requirements
 
 ### Server Requirements
-- **Minecraft Version:** 1.16 - 1.21.8
+- **Minecraft Version:** 1.16 - 1.21.10
 - **Java Version:** 21 or higher
-- **Server Software:** Bukkit, Spigot, Paper, Purpur, or Folia(testing)
+- **Server Software:** Bukkit, Spigot, Paper, Purpur, or Folia (testing)
 
 ### Required Dependencies
 - **[LuckPerms](https://luckperms.net/)** - For permission management and prefixes/suffixes
@@ -40,7 +40,7 @@ Edit the main configuration file at `plugins/nonchat/config.yml`:
 
 ```yaml
 # Basic configuration
-language: en  # Supported: en, ru
+language: en  # Supported: en, ru, es
 debug: false  # Enable debug mode for troubleshooting
 update-checker: true  # Check for updates
 default-channel: "local"  # Default chat channel
@@ -48,8 +48,6 @@ default-channel: "local"  # Default chat channel
 # Enable interactive placeholders
 interactive-placeholders:
   enabled: true
-  item-enabled: true
-  ping-enabled: true
 ```
 
 ## ⚙️ Initial Setup
@@ -116,6 +114,7 @@ group:
 Edit the language files in `plugins/nonchat/langs/`:
 - `messages_en.yml` - English messages
 - `messages_ru.yml` - Russian messages
+- `messages_es.yml` - Spanish messages
 
 ## 🔧 Advanced Setup
 

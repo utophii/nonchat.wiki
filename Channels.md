@@ -107,14 +107,14 @@ world:
 
 ### Permission-Based Channels
 ```yaml
-staff:
-  enabled: true
-  display-name: "Staff"
-  format: "§7(§bSC§7)§r %luckperms_prefix% §f%player_name%§r %luckperms_suffix%§7: §f{message}"
-  radius: -1
-  character: '*'
-  send-permission: "nonchat.chat.staff"
-  receive-permission: "nonchat.chat.staff"
+  staff:
+    enabled: true
+    display-name: "Staff"
+    format: "§7(§bSC§7)§r %luckperms_prefix% §f%player_name%§r %luckperms_suffix%§7: §f{message}"
+    radius: -1
+    character: '!staff'  # Supports multi-character triggers (up to 10 characters)
+    send-permission: "nonchat.chat.staff"
+    receive-permission: "nonchat.chat.staff"
 ```
 
 **Characteristics:**

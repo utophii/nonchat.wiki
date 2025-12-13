@@ -35,6 +35,8 @@ format: "§7(§6G§7)§r %luckperms_prefix% §f%player_name%§r %luckperms_suffi
 - Spy mode for staff monitoring
 - Ignore system for blocking unwanted messages
 - Cross-server messaging support
+- Hover text on messages with click-to-reply
+- Enhanced message formatting for sender and receiver
 
 ### Commands
 ```bash
@@ -42,6 +44,29 @@ format: "§7(§6G§7)§r %luckperms_prefix% §f%player_name%§r %luckperms_suffi
 /r <message>              # Reply to last message
 /ignore <player>          # Ignore/unignore a player
 /spy                      # Toggle spy mode (staff only)
+```
+
+### Configuration
+```yaml
+private-chat:
+  sender:
+    format: "§8[§fYou §8-> §f{receiver}§8] §f{message}"
+    hover:
+      enabled: true
+      text:
+        - "§7Sent to §f{receiver}"
+        - "§8Click to reply"
+  receiver:
+    format: "§8[§f{sender} §f-> §fYou§8] §f{message}"
+    hover:
+      enabled: true
+      text:
+        - "§7From §f{sender}"
+        - "§8Click to reply"
+  
+  click-actions:
+    enabled: true
+    reply-command: "/msg {sender} "
 ```
 
 ### Permissions
@@ -54,14 +79,26 @@ format: "§7(§6G§7)§r %luckperms_prefix% §f%player_name%§r %luckperms_suffi
 
 ### Overview
 Players can mention each other in chat using `@username`. The mentioned player receives:
-- Visual notification with highlight
-- Sound notification (configurable)
+- Visual notification with highlight and custom colors
+- Sound notification (configurable sound, volume, and pitch)
 - Hover text showing who mentioned them
+- Optional coloring of @mentions in the sender's message
 
 ### Configuration
 ```yaml
 # Mention notifications are handled through language files
 mentioned: "&#ffffffYou were mentioned in chat by &#84FFB8{player}!"
+
+# Mention sounds and colors
+mention-sounds:
+  enabled: true
+  sound: "entity.experience_orb.pickup"
+  volume: 1.0
+  pitch: 1.0
+
+mention-colors:
+  enabled: true
+  color: "&#FFAFFB"
 ```
 
 ## 💭 Chat Bubbles
@@ -143,6 +180,44 @@ anti-ad:
     - "discord.gg/NAWsxe3J3R"
   staff-notify: true      # Notify staff about ads
   punish-command: "ban %player_name% advertising"  # Auto-punishment
+```
+
+### Anti-Spam System
+Intelligent spam detection with contextual analysis:
+
+```yaml
+anti-spam:
+  enabled: true
+  
+  # Repetitive message detection
+  repetitive:
+    enabled: true
+    threshold: 3          # Max identical messages
+    time-window: 10       # Time window in seconds
+    message: "&cPlease do not send the same message repeatedly!"
+    actions:
+      - block
+      - notify-staff
+  
+  # Similar message detection
+  similar:
+    enabled: true
+    threshold: 0.85       # Similarity threshold
+    time-window: 30       # Time window in seconds
+    message: "&cPlease do not send similar messages repeatedly!"
+    actions:
+      - block
+      - notify-staff
+  
+  # Flood detection
+  flood:
+    enabled: true
+    max-messages: 5       # Max messages per time window
+    time-window: 5        # Time window in seconds
+    message: "&cYou are sending messages too quickly! Please slow down."
+    actions:
+      - block
+      - notify-staff
 ```
 
 ## ⚰️ Custom Death Messages

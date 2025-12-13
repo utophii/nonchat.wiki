@@ -12,56 +12,64 @@ Interactive placeholders are special codes that players can type in chat message
 
 ## 📡 Available Interactive Placeholders
 
-### [ping] - Connection Latency
+### Built-in Interactive Placeholders
+
+#### [ping] - Connection Latency
 
 Shows the player's current connection ping with color-coded status.
 
-#### Usage
+##### Usage
 ```bash
 My ping is [ping]
 ```
 
-#### Output Examples
+##### Output Examples
 - `My ping is 45ms` (Green - Excellent)
 - `My ping is 150ms` (Gold - Good)
 - `My ping is 350ms` (Red - Poor)
 
-#### Color Coding
+##### Color Coding
 | Ping Range | Color | Status |
 |------------|-------|--------|
 | < 100ms | §a (Green) | Excellent |
 | 100-300ms | §e (Gold) | Good |
 | > 300ms | §c (Red) | Poor |
 
-#### Features
+##### Features
 - Real-time ping measurement
 - Automatic color coding based on performance
 - Hover text showing exact ping value
 - No additional permissions required
 
-#### Configuration
+##### Configuration
 ```yaml
 interactive-placeholders:
-  enabled: true      # Enable all interactive placeholders
-  ping-enabled: true # Enable [ping] specifically
+  custom-placeholders:
+    ping:
+      enabled: true
+      placeholder: "ping"
+      format: "{ping}ms"
+      hover-text:
+        - "Current ping: {ping}ms"
+        - "Connection quality: {ping_quality}"
 ```
 
-### [item] - Held Item Display
+#### [item] - Held Item Display
 
 Shows information about the item the player is currently holding, with detailed hover text.
 
-#### Usage
+##### Usage
 ```bash
 Check out this [item]!
 I'm holding [item] in my hand
 ```
 
-#### Output Examples
+##### Output Examples
 - `Check out this Diamond Sword!`
 - `I'm holding Cooked Beef in my hand`
 - `I'm holding Air in my hand` (when empty-handed)
 
-#### Features
+##### Features
 - **Item Name Display** - Shows the actual item name with appropriate coloring
 - **Rarity-Based Coloring** - Items are colored based on their rarity/type
 - **Detailed Hover Information** - Hover over the item name to see:
@@ -73,7 +81,7 @@ I'm holding [item] in my hand
 - **Empty Hand Detection** - Shows "Air" when not holding anything
 - **Automatic Updates** - Updates when switching items
 
-#### Hover Text Example
+##### Hover Text Example
 ```
 §6Diamond Sword
 §7Type: Material
@@ -84,11 +92,105 @@ I'm holding [item] in my hand
 §7Durability: 1561/1561
 ```
 
-#### Configuration
+##### Configuration
 ```yaml
 interactive-placeholders:
-  enabled: true      # Enable all interactive placeholders
-  item-enabled: true # Enable [item] specifically
+  custom-placeholders:
+    item:
+      enabled: true
+      placeholder: "item"
+      format: "&f[{item_name}]"
+      hover-text:
+        - "&#FFAFFBItem: &f{item_name}"
+        - "&#FFAFFBAmount: &f{item_amount}"
+        - "&#FFAFFBLore: &f{item_lore}"
+        - "&#FFAFFBEnchantments: &f{item_enchantments}"
+        - "&#FFAFFBDurability: &f{item_durability}"
+```
+
+### Custom Interactive Placeholders
+
+nonchat supports creating your own custom interactive placeholders with advanced features:
+
+#### Creating Custom Placeholders
+
+You can define custom placeholders in the configuration:
+
+```yaml
+interactive-placeholders:
+  custom-placeholders:
+    # Example: Location placeholder
+    location:
+      enabled: true
+      placeholder: "loc"  # Activated by [loc] in chat
+      display-name: "Player Location"
+      description: "Shows the player's current location"
+      permission: ""  # Empty for everyone, or specific permission
+      format: "&#FFAFFB[📍]"
+      hover-text:
+        - "Current location: {world}, {x}, {y}, {z}"
+        - "Click to teleport!"
+      click-action:
+        type: "command"
+        value: "/tp {player} {x} {y} {z}"
+    
+    # Example: Server information
+    server:
+      enabled: true
+      placeholder: "server"
+      display-name: "Server Info"
+      description: "Shows server information"
+      permission: ""
+      format: "&#FFAFFB[🏠]"
+      hover-text:
+        - "Server: {server_name}"
+        - "Online: {online_players}/{max_players}"
+        - "Version: {server_version}"
+      click-action:
+        type: "none"
+```
+
+#### Available Variables
+
+Custom placeholders support these variables:
+
+| Variable | Description | Example |
+|----------|-------------|---------|
+| `{player}` | Player's username | `Steve` |
+| `{world}` | Current world name | `world` |
+| `{x}`, `{y}`, `{z}` | Player coordinates | `123`, `64`, `456` |
+| `{server_name}` | Server name | `MyServer` |
+| `{online_players}` | Current player count | `25` |
+| `{max_players}` | Maximum players | `100` |
+| `{item_name}` | Held item name | `Diamond Sword` |
+| `{item_amount}` | Item stack size | `1` |
+| `{item_lore}` | Item lore | `Legendary sword` |
+| `{item_enchantments}` | Item enchantments | `Sharpness V` |
+| `{item_durability}` | Item durability | `1561/1561` |
+| `{ping}` | Player ping | `45` |
+| `{ping_quality}` | Ping quality | `Excellent` |
+
+#### Click Actions
+
+Custom placeholders can have click actions:
+
+| Action Type | Description | Example |
+|-------------|-------------|---------|
+| `command` | Execute a command | `/tp {player} {x} {y} {z}` |
+| `suggest_command` | Suggest command in chat | `/msg {player} ` |
+| `open_url` | Open URL | `https://example.com` |
+| `none` | No action | - |
+
+#### Permission Control
+
+You can restrict custom placeholders to specific permissions:
+
+```yaml
+inventory:
+  enabled: true
+  placeholder: "inv"
+  permission: "nonchat.placeholders.inventory"
+  # ... other settings
 ```
 
 ## ⚙️ Configuration

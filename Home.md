@@ -34,16 +34,18 @@ Welcome to the official documentation for **nonchat** - the most elegant chat so
 nonchat is a powerful and feature-rich chat management plugin for Minecraft that offers:
 
 - 🎨 Customizable chat formats with HEX color support
-- 💬 Private messaging system with spy functionality
-- 🔔 Player mentions with customizable sounds and highlights
+- 💬 Enhanced private messaging system with hover text and click-to-reply
+- 🔔 Player mentions with customizable sounds, colors, and highlights
 - 💭 Chat bubbles above players' heads
 - 📢 Automatic broadcasting system
-- 🛡️ Word and advertisement filters
+- 🛡️ Advanced content filtering (word filter, caps filter, anti-ad, anti-spam)
 - ⚰️ Custom death messages
-- 🎭 Roleplay commands
-- 🔒 Staff chat
-- 💡 Interactive placeholders
-- 🔗 DiscordSRV integration
+- 🎭 Roleplay commands (/me and /roll)
+- 🔒 Multi-channel chat system with permissions and radius control
+- 💡 Interactive placeholders ([ping], [item]) with custom placeholder support
+- 🔗 DiscordSRV integration for seamless chat synchronization
+- 🎯 Intelligent anti-spam system (repetitive, similar, and flood detection)
+- 🎵 Custom join/quit sounds and messages
 
 ---
 

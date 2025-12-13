@@ -125,7 +125,31 @@ interactive-placeholders:
 Also ensure the feature is enabled in your config and reload with `/nonchat reload`.
 
 ### Can I create custom interactive placeholders?
-Currently, only `[ping]` and `[item]` are supported. More placeholders like `[coords]`, `[health]`, and `[time]` are planned for future updates.
+Yes! You can create custom interactive placeholders in your configuration:
+
+```yaml
+interactive-placeholders:
+  custom-placeholders:
+    location:
+      enabled: true
+      placeholder: "loc"
+      format: "&#FFAFFB[📍]"
+      hover-text:
+        - "Current location: {world}, {x}, {y}, {z}"
+      click-action:
+        type: "command"
+        value: "/tp {player} {x} {y} {z}"
+```
+
+### What variables can I use in custom placeholders?
+Available variables include:
+- `{player}` - Player's username
+- `{world}` - Current world
+- `{x}`, `{y}`, `{z}` - Coordinates
+- `{item_name}` - Held item name
+- `{ping}` - Ping value
+- `{server_name}` - Server name
+- `{online_players}` - Player count
 
 ## 🛡️ Content Filtering
 
@@ -160,6 +184,38 @@ caps-filter:
   max-caps-percentage: 70  # Max 70% capital letters
   min-length: 4            # Check messages 4+ characters
 ```
+
+### How does the anti-spam system work?
+nonchat includes an intelligent anti-spam system with three detection methods:
+
+```yaml
+anti-spam:
+  enabled: true
+  
+  # Repetitive message detection
+  repetitive:
+    enabled: true
+    threshold: 3    # Max identical messages
+    time-window: 10 # Within 10 seconds
+  
+  # Similar message detection
+  similar:
+    enabled: true
+    threshold: 0.85 # Similarity threshold
+    time-window: 30 # Within 30 seconds
+  
+  # Flood detection
+  flood:
+    enabled: true
+    max-messages: 5 # Max messages
+    time-window: 5  # Within 5 seconds
+```
+
+### What actions can the anti-spam system take?
+The anti-spam system can:
+- `block` - Block the message from being sent
+- `notify-staff` - Notify staff members
+- Custom commands like `mute %player_name% 60`
 
 ## 🔔 Private Messaging
 
@@ -317,7 +373,7 @@ language: en  # Supported: en, ru
 ```
 
 ### Can I add custom languages?
-Currently, only English (`en`) and Russian (`ru`) are supported. You can edit the existing language files in `plugins/nonchat/langs/`.
+Currently, only English (`en`), Russian (`ru`), and Spanish (`es`) are supported. You can edit the existing language files in `plugins/nonchat/langs/`.
 
 ### How do I customize messages?
 Edit the appropriate language file:

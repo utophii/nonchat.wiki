@@ -44,14 +44,73 @@ message-delivery:
 
 ```yaml
 interactive-placeholders:
-  # Enable all interactive placeholders
+  # Enable/disable all interactive placeholders
   enabled: true
-  
-  # Enable [item] placeholder specifically
-  item-enabled: true
-  
-  # Enable [ping] placeholder specifically
-  ping-enabled: true
+
+  # ==================================================
+  # CUSTOM INTERACTIVE PLACEHOLDERS
+  # Define your own interactive placeholders here.
+  # Each placeholder can have custom activation name, format, hover text, and permissions.
+  #
+  # Activation: Use [placeholder] in chat to activate (e.g., [loc] activates location placeholder)
+  # Available Variables in format and hover-text:
+  #   Basic: {player}, {world}, {x}, {y}, {z}, {server_name}, {online_players}, {max_players}
+  #   Item (for item placeholder): {item_name}, {item_amount}, {item_lore}, {item_enchantments}, {item_durability}
+  #   Ping (for ping placeholder): {ping}, {ping_quality}
+  # Click Action Types: command, suggest_command, open_url, none
+  # ==================================================
+  custom-placeholders:
+    # Built-in item placeholder - shows held item with customizable format and hover info
+    item:
+      enabled: true
+      placeholder: "item"  # Activated by [item] in chat
+      display-name: "Held Item"
+      description: "Shows the item currently held in main hand with customizable format and hover information"
+      permission: ""
+      format: "&f[{item_name}]"
+      hover-text:
+        - "&#FFAFFBItem: &f{item_name}"
+        - "&#FFAFFBAmount: &f{item_amount}"
+        - "&#FFAFFBLore: &f{item_lore}"
+        - "&#FFAFFBEnchantments: &f{item_enchantments}"
+        - "&#FFAFFBDurability: &f{item_durability}"
+      click-action:
+        type: "none"
+
+    # Built-in ping placeholder - shows connection latency with color coding
+    ping:
+      enabled: true
+      placeholder: "ping"  # Activated by [ping] in chat
+      display-name: "Player Ping"
+      description: "Shows current ping in milliseconds with color-coded status"
+      permission: ""
+      format: "{ping}ms"
+      hover-text:
+        - "Current ping: {ping}ms"
+        - "Connection quality: {ping_quality}"
+      click-action:
+        type: "none"
+```
+
+### Mention Sounds and Colors
+
+```yaml
+# Mention sounds and colors
+mention-sounds:
+  # Enable/disable sound when player is mentioned
+  enabled: true
+  # Sound to play when player is mentioned (Minecraft sound names)
+  sound: "entity.experience_orb.pickup"
+  # Volume of the mention sound (0.0 to 1.0)
+  volume: 1.0
+  # Pitch of the mention sound (0.5 to 2.0)
+  pitch: 1.0
+
+mention-colors:
+  # Enable/disable mention coloring for the sender
+  enabled: true
+  # Color to apply to @mentions in the sender's message
+  color: "&#FFAFFB"
 ```
 
 ## 📡 Chat Channels Configuration
@@ -132,8 +191,33 @@ channels:
 ## 💬 Private Chat Configuration
 
 ```yaml
-# Format for private messages
-private-chat-format: "§f{sender} §7-> §f{target}§7: §7{message}"
+private-chat:
+  sender:
+    # Format for the message seen by the sender
+    format: "§8[§fYou §8-> §f{receiver}§8] §f{message}"
+    hover:
+      # Enable/disable hover text on the sender's message
+      enabled: true
+      # Text to display on hover
+      text:
+        - "§7Sent to §f{receiver}"
+        - "§8Click to reply"
+  receiver:
+    # Format for the message seen by the receiver
+    format: "§8[§f{sender} §f-> §fYou§8] §f{message}"
+    hover:
+      # Enable/disable hover text on the receiver's message
+      enabled: true
+      # Text to display on hover
+      text:
+        - "§7From §f{sender}"
+        - "§8Click to reply"
+  
+  click-actions:
+    # Enable/disable click-to-reply functionality on private messages
+    enabled: true
+    # Command executed when clicking to reply. Use {sender} as a placeholder
+    reply-command: "/msg {sender} "
 
 # Format for spy mode messages
 spy-format: "§f{sender} §7-> §f{target}§7: §7{message}"
@@ -141,7 +225,8 @@ spy-format: "§f{sender} §7-> §f{target}§7: §7{message}"
 
 ### Available Placeholders
 - `{sender}` - Sender's name
-- `{target}` - Target's name
+- `{receiver}` - Receiver's name (for sender format)
+- `{target}` - Target's name (for spy format)
 - `{message}` - Message content
 
 ## 📢 Broadcast Configuration
@@ -223,10 +308,26 @@ death:
 join-messages:
   enabled: true
   format: "§8(§a+§8) %luckperms_prefix% §f%player_name%§r %luckperms_suffix%"
+  # Enable/disable sound when player joins
+  sound-enabled: true
+  # Sound to play when player joins (Minecraft sound names)
+  sound: "entity.experience_orb.pickup"
+  # Volume of the join sound (0.0 to 1.0)
+  sound-volume: 1.0
+  # Pitch of the join sound (0.5 to 2.0)
+  sound-pitch: 1.0
 
 quit-messages:
   enabled: true
   format: "§8(§c-§8) %luckperms_prefix% §f%player_name%§r %luckperms_suffix%"
+  # Enable/disable sound when player quits
+  sound-enabled: true
+  # Sound to play when player quits (Minecraft sound names)
+  sound: "entity.villager.no"
+  # Volume of the quit sound (0.0 to 1.0)
+  sound-volume: 1.0
+  # Pitch of the quit sound (0.5 to 2.0)
+  sound-pitch: 1.0
 ```
 
 ## 🛡️ Content Filtering Configuration
@@ -272,6 +373,78 @@ anti-ad:
 | `whitelisted-urls` | array | List of allowed URLs/invite codes |
 | `staff-notify` | boolean | Notify staff with `nonchat.ad.notify` permission |
 | `punish-command` | string | Command to execute when ad is detected |
+
+### Anti-Spam System
+
+```yaml
+anti-spam:
+  # Enable/disable the anti-spam filter
+  enabled: true
+  
+  # Enable/disable console notifications when spam is detected
+  console-notify: true
+  
+  # Repetitive message detection
+  repetitive:
+    # Enable/disable repetitive message detection
+    enabled: true
+    # Maximum number of identical messages allowed within the time window
+    threshold: 3
+    # Time window in seconds to check for repetitive messages
+    time-window: 10
+    # Warning message sent to the player when repetitive spam is detected
+    message: "&cPlease do not send the same message repeatedly!"
+    # Actions to execute when repetitive spam is detected
+    actions:
+      - block
+      - notify-staff
+  
+  # Similar message detection
+  similar:
+    # Enable/disable similar message detection
+    enabled: true
+    # Similarity threshold (0.0-1.0). Higher values require more similarity
+    threshold: 0.85
+    # Time window in seconds to check for similar messages
+    time-window: 30
+    # Warning message sent to the player when similar spam is detected
+    message: "&cPlease do not send similar messages repeatedly!"
+    # Actions to execute when similar spam is detected
+    actions:
+      - block
+      - notify-staff
+  
+  # Flood detection
+  flood:
+    # Enable/disable flood detection
+    enabled: true
+    # Maximum number of messages allowed within the time window
+    max-messages: 5
+    # Time window in seconds to check for message flooding
+    time-window: 5
+    # Warning message sent to the player when flood spam is detected
+    message: "&cYou are sending messages too quickly! Please slow down."
+    # Actions to execute when flood spam is detected
+    actions:
+      - block
+      - notify-staff
+      - "tell %player_name% Slow down!"  # Custom commands
+```
+
+### Anti-Spam Options
+
+| Option | Type | Description |
+|--------|------|-------------|
+| `enabled` | boolean | Enable the anti-spam system |
+| `console-notify` | boolean | Log spam notifications to console |
+| `repetitive.enabled` | boolean | Detect identical message repetition |
+| `repetitive.threshold` | number | Max identical messages allowed |
+| `repetitive.time-window` | number | Time window for repetitive checks |
+| `similar.enabled` | boolean | Detect similar message variations |
+| `similar.threshold` | number | Similarity threshold (0.0-1.0) |
+| `flood.enabled` | boolean | Detect rapid message flooding |
+| `flood.max-messages` | number | Max messages per time window |
+| `actions` | array | Actions: 'block', 'notify-staff', or custom commands |
 
 ## 🎨 Color Codes and Formatting
 
