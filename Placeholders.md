@@ -10,6 +10,17 @@ Interactive placeholders are special codes that players can type in chat message
 - **Real-time** - Show current data (ping, items, etc.)
 - **User-friendly** - Simple syntax like `[ping]` or `[item]`
 
+## 📋 PlaceholderAPI Support
+
+nonchat also supports PlaceholderAPI placeholders for use in formats and messages:
+
+### Available Placeholders
+- `%nonchat_current_channel%` - Shows the player's current chat channel name
+- `%nonchat_ping%` - Player's ping in milliseconds
+- And many more through other plugins...
+
+**Example:** `I'm in %nonchat_current_channel% channel with %nonchat_ping%ms ping`
+
 ## 📡 Available Interactive Placeholders
 
 ### Built-in Interactive Placeholders

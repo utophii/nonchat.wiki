@@ -113,8 +113,9 @@ mention-colors:
 ```yaml
 chat-bubbles:
   enabled: true
-  duration: 5      # Duration in seconds
-  height: 2.5      # Height above player in blocks
+  duration: 5           # Duration in seconds
+  height: 2.5           # Height above player in blocks
+  background-color: "#000000"  # Configurable background color
 ```
 
 ### Requirements
@@ -233,12 +234,6 @@ anti-spam:
 death:
   enabled: true
   format: "%luckperms_prefix% §f%player_name%§r %luckperms_suffix%§f died"
-  show-coordinates: true  # Show death coordinates to player
-```
-
-### Coordinates Format
-```
-You died in Overworld at coordinates: x: 123 y: 64 z: -456
 ```
 
 ## 🎭 Roleplay Commands

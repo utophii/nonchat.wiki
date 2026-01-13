@@ -253,9 +253,10 @@ broadcast:
 
 ```yaml
 chat-bubbles:
-  enabled: true    # Enable chat bubbles
-  duration: 5      # Bubble duration in seconds
-  height: 2.5      # Height above player in blocks
+  enabled: true          # Enable chat bubbles
+  duration: 5            # Bubble duration in seconds
+  height: 2.5            # Height above player in blocks
+  background-color: "#000000"  # Configurable background color
 ```
 
 ## 🎭 Roleplay Commands Configuration
@@ -299,7 +300,6 @@ hover-text:
 death:
   enabled: true
   format: "%luckperms_prefix% §f%player_name%§r %luckperms_suffix%§f died"
-  show-coordinates: true
 ```
 
 ## 🚪 Join/Quit Messages Configuration
