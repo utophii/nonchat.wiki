@@ -38,7 +38,7 @@ If you can't resolve your issue:
 
 **Solution:**
 1. Check your server version with `/version`
-2. Upgrade to Minecraft 1.16-1.21.8
+2. Upgrade to Minecraft 1.16-1.21.11
 3. Or use a compatible nonchat version
 
 #### Java Version Issues
@@ -46,7 +46,7 @@ If you can't resolve your issue:
 
 **Solution:**
 1. Check Java version: `java -version`
-2. Ensure you're using Java 21 or higher
+2. Ensure you're using Java 21
 3. Update Java if necessary
 
 #### Corrupted Plugin File
@@ -89,13 +89,15 @@ channels:
    groups:
      default:
        permissions:
-         - nonchat.message
-         - nonchat.reply
-         - nonchat.help
-         - nonchat.ignore
-         - nonchat.me
-         - nonchat.roll
-         - nonchat.channel
+          - nonchat.message
+          - nonchat.reply
+          - nonchat.help
+          - nonchat.version
+          - nonchat.ignore
+          - nonchat.me
+          - nonchat.roll
+          - nonchat.channel
+          - nonchat.chatbubbles
    ```
 
 #### Channel Not Enabled
@@ -271,9 +273,16 @@ groups:
 Review and refine your blocked words list:
 ```yaml
 banned-words:
-  - "spam"           # Remove if too broad
-  - "badword"        # Add more specific variants
-  # Remove overly broad terms
+  enabled: true
+  words:
+    - "spam"              # Remove if too broad
+    - "badword"
+    - "anotherbadword"
+    - "плохой"
+  patterns:
+    - '.*\btest\b.*'      # Using just as example so likely issue with patterns
+    - '.*\d{4,}.*'        # Remove them
+
 ```
 
 #### Anti-Ad False Positives
@@ -299,58 +308,21 @@ Adjust caps filter settings:
 ```yaml
 caps-filter:
   enabled: true
-  max-caps-percentage: 80  # Increase threshold
-  min-length: 6            # Only check longer messages
+  max-caps-percentage: 70  # Increase threshold
+  min-length: 4            # Only check longer messages
 ```
 
-## 🔗 Discord Integration Issues
-
-### Symptoms
-- Messages not syncing between Discord and Minecraft
-- Bot not responding
-- Formatting issues in synced messages
-
-### Common Causes & Solutions
-
-#### DiscordSRV Not Configured
-**Symptom:** No Discord integration at all
+#### Anti-Spam Too Strict
+**Symptom:** Messages are deleted too often
 
 **Solution:**
-1. Verify DiscordSRV is installed and enabled
-2. Check DiscordSRV configuration:
-   ```yaml
-   # In DiscordSRV config.yml
-   enabled: true
-   BotToken: "your-bot-token"
-   ```
-3. Test DiscordSRV: `/discord debug`
-
-#### Channel Linking Issues
-**Symptom:** Messages not appearing in specific Discord channels
-
-**Solution:**
-1. Check channel linking in DiscordSRV config:
-   ```yaml
-   Channels:
-     global: "minecraft-chat"
-   ```
-2. Verify bot has permissions in Discord channels
-3. Check channel IDs match exactly
-
-#### Format Mismatch
-**Symptom:** Messages appear with wrong formatting
-
-**Solution:**
-Configure message formats in DiscordSRV:
+Adjust repetitive message detection
 ```yaml
-Discord:
-  MINECRAFT_TO_DISCORD:
+anti-spam:
+  repetitive:
     enabled: true
-    format: "**%username%**: %message%"
-  
-  DISCORD_TO_MINECRAFT:
-    enabled: true
-    format: "&9[Discord] &b%username%&f: %message%"
+    threshold: 3           # Increase threshold
+    time-window: 10        # Decrease check for repetitive messages
 ```
 
 ## 🎨 Formatting and Color Issues

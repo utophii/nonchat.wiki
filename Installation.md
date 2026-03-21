@@ -5,9 +5,9 @@ This guide will help you install and configure nonchat on your Minecraft server.
 ## 📥 Requirements
 
 ### Server Requirements
-- **Minecraft Version:** 1.16 - 1.21.10
-- **Java Version:** 21 or higher
-- **Server Software:** Bukkit, Spigot, Paper, Purpur, or Folia (testing)
+- **Minecraft Version:** 1.16 - 1.21.11
+- **Java Version:** 21
+- **Server Software:** Bukkit, Spigot, Paper, Purpur
 
 ### Required Dependencies
 - **[LuckPerms](https://luckperms.net/)** - For permission management and prefixes/suffixes
@@ -20,7 +20,7 @@ This guide will help you install and configure nonchat on your Minecraft server.
 ## 🚀 Installation Steps
 
 ### Step 1: Download the Plugin
-1. Download the latest version of nonchat from [Modrinth](https://modrinth.com/plugin/nonchat)
+1. Download the latest version (1.5.9) of nonchat from [Modrinth](https://modrinth.com/plugin/nonchat)
 2. Make sure you have all required dependencies installed
 
 ### Step 2: Install Dependencies
@@ -83,17 +83,19 @@ group:
       - nonchat.message
       - nonchat.reply
       - nonchat.help
+      - nonchat.version
       - nonchat.ignore
       - nonchat.me
       - nonchat.roll
       - nonchat.channel
-      - nonchat.bubblechat
+      - nonchat.chatbubbles
 
 # Staff permissions
 group:
   staff:
     permissions:
       - nonchat.spy
+      - nonchat.spy.all
       - nonchat.broadcast
       - nonchat.clear
       - nonchat.reload
@@ -102,6 +104,8 @@ group:
       - nonchat.bypass.cooldown
       - nonchat.ad.bypass
       - nonchat.ad.notify
+      - nonchat.spam.bypass
+      - nonchat.spam.notify
       - nonchat.admin.channel.create
       - nonchat.admin.channel.edit
       - nonchat.admin.channel.delete
@@ -117,9 +121,6 @@ Edit the language files in `plugins/nonchat/langs/`:
 - `messages_es.yml` - Spanish messages
 
 ## 🔧 Advanced Setup
-
-### Folia Support
-nonchat supports Folia servers automatically. The plugin detects Folia and uses the appropriate scheduler.
 
 ### DiscordSRV Integration
 1. Install DiscordSRV

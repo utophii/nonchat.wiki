@@ -10,9 +10,9 @@ This page provides detailed documentation for all configuration options availabl
 - **Auto-reload:** Yes (use `/nonchat reload`)
 
 ### Language Files
-- **Files:** `plugins/nonchat/langs/messages_en.yml`, `messages_ru.yml`
+- **Files:** `plugins/nonchat/langs/messages_en.yml`, `messages_ru.yml`, `messages_es.yml`
 - **Purpose:** Localization and message customization
-- **Languages:** English (en), Russian (ru)
+- **Languages:** English (en), Russian (ru), Spanish (es)
 
 ## ⚙️ Main Configuration Options
 
@@ -55,7 +55,7 @@ interactive-placeholders:
   # Activation: Use [placeholder] in chat to activate (e.g., [loc] activates location placeholder)
   # Available Variables in format and hover-text:
   #   Basic: {player}, {world}, {x}, {y}, {z}, {server_name}, {online_players}, {max_players}
-  #   Item (for item placeholder): {item_name}, {item_amount}, {item_lore}, {item_enchantments}, {item_durability}
+  #   Item (for item placeholder): {item_name}, {item_id}, {item_amount}, {item_lore}, {item_enchantments}, {item_durability}
   #   Ping (for ping placeholder): {ping}, {ping_quality}
   # Click Action Types: command, suggest_command, open_url, none
   # ==================================================
@@ -124,7 +124,7 @@ channels:
     display-name: "Channel Name"  # Display name
     format: "chat format"         # Message format
     radius: -1          # Chat radius (-1 = global)
-    character: '!'      # Trigger character
+    character: '!'      # Trigger character/word
     send-permission: "" # Permission to send messages
     receive-permission: "" # Permission to receive messages
     cooldown: 0         # Cooldown in seconds
@@ -180,12 +180,45 @@ channels:
     display-name: "Staff"
     format: "§7(§bSC§7)§r %luckperms_prefix% §f%player_name%§r %luckperms_suffix%§7: §f{message}"
     radius: -1
-    character: '*'
+    character: '!staff'
     send-permission: "nonchat.chat.staff"
     receive-permission: "nonchat.chat.staff"
     cooldown: 0
     min-length: 0
     max-length: -1
+```
+
+## 👋 Join & Quit Messages Configuration
+```yaml
+join-messages:
+  # Enable/disable custom join messages.
+  enabled: true
+  # The format for the join message.
+  format: "§8(§a+§8) %luckperms_prefix% §f%player_name%§r %luckperms_suffix%"
+  # The format for the first join message (shown only once per player).
+  first-join-format: "§8(§a+§8) §f%player_name%§r §7joined for the first time!"
+  # Enable/disable sound when player joins.
+  sound-enabled: true
+  # Sound to play when player joins (Minecraft sound names).
+  sound: "entity.experience_orb.pickup"
+  # Volume of the join sound (0.0 to 1.0).
+  sound-volume: 1.0
+  # Pitch of the join sound (0.5 to 2.0).
+  sound-pitch: 1.0
+
+quit-messages:
+  # Enable/disable custom quit messages.
+  enabled: true
+  # The format for the quit message.
+  format: "§8(§c-§8) %luckperms_prefix% §f%player_name%§r %luckperms_suffix%"
+  # Enable/disable sound when player quits.
+  sound-enabled: true
+  # Sound to play when player quits (Minecraft sound names).
+  sound: "entity.villager.no"
+  # Volume of the quit sound (0.0 to 1.0).
+  sound-volume: 1.0
+  # Pitch of the quit sound (0.5 to 2.0).
+  sound-pitch: 1.0
 ```
 
 ## 💬 Private Chat Configuration
@@ -254,9 +287,13 @@ broadcast:
 ```yaml
 chat-bubbles:
   enabled: true          # Enable chat bubbles
-  duration: 5            # Bubble duration in seconds
+  duration: 5            # Duration in seconds
   height: 2.5            # Height above player in blocks
   background-color: "#000000"  # Configurable background color
+  scale: 1.0             # Overall scale of the chat bubble
+  scale-x: 1.0           # Individual axis scale multipliers
+  scale-y: 1.0
+  scale-z: 1.0
 ```
 
 ## 🎭 Roleplay Commands Configuration
@@ -292,42 +329,6 @@ hover-text:
     - "&#FFAFFB► Ping: &#FFFFFF%player_ping%ms"
     - "§7"
     - "§8Click to send a private message"
-```
-
-## ⚰️ Death Messages Configuration
-
-```yaml
-death:
-  enabled: true
-  format: "%luckperms_prefix% §f%player_name%§r %luckperms_suffix%§f died"
-```
-
-## 🚪 Join/Quit Messages Configuration
-
-```yaml
-join-messages:
-  enabled: true
-  format: "§8(§a+§8) %luckperms_prefix% §f%player_name%§r %luckperms_suffix%"
-  # Enable/disable sound when player joins
-  sound-enabled: true
-  # Sound to play when player joins (Minecraft sound names)
-  sound: "entity.experience_orb.pickup"
-  # Volume of the join sound (0.0 to 1.0)
-  sound-volume: 1.0
-  # Pitch of the join sound (0.5 to 2.0)
-  sound-pitch: 1.0
-
-quit-messages:
-  enabled: true
-  format: "§8(§c-§8) %luckperms_prefix% §f%player_name%§r %luckperms_suffix%"
-  # Enable/disable sound when player quits
-  sound-enabled: true
-  # Sound to play when player quits (Minecraft sound names)
-  sound: "entity.villager.no"
-  # Volume of the quit sound (0.0 to 1.0)
-  sound-volume: 1.0
-  # Pitch of the quit sound (0.5 to 2.0)
-  sound-pitch: 1.0
 ```
 
 ## 🛡️ Content Filtering Configuration
@@ -496,3 +497,4 @@ format: "§lBold §oItalic §nUnderlined §mStrikethrough §kObfuscated"
 
 You can create and manage channels using in-game commands:
 [Channels configuration](Channels)
+[Death messages configuration](DeathMessages)

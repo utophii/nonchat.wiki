@@ -221,21 +221,6 @@ anti-spam:
       - notify-staff
 ```
 
-## ⚰️ Custom Death Messages
-
-### Features
-- Customizable death message formats
-- Death coordinates display
-- World-specific formatting
-- Integration with PlaceholderAPI
-
-### Configuration
-```yaml
-death:
-  enabled: true
-  format: "%luckperms_prefix% §f%player_name%§r %luckperms_suffix%§f died"
-```
-
 ## 🎭 Roleplay Commands
 
 ### /me Command

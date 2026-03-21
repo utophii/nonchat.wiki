@@ -45,7 +45,7 @@ channels:
 | `display-name` | string | Name shown in channel listings | `"Channel"` |
 | `format` | string | Chat message format (must include `{message}`) | `"%player%: {message}"` |
 | `radius` | number/string | Chat range in blocks | `-1` |
-| `character` | char | Channel trigger character | `''` |
+| `character` | char/string | Channel trigger character (supports multi-character up to 10 chars) | `''` |
 | `send-permission` | string | Permission required to send messages | `""` |
 | `receive-permission` | string | Permission required to receive messages | `""` |
 | `cooldown` | number | Seconds between messages | `0` |

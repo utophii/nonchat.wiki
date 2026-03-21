@@ -174,6 +174,7 @@ Custom placeholders support these variables:
 | `{online_players}` | Current player count | `25` |
 | `{max_players}` | Maximum players | `100` |
 | `{item_name}` | Held item name | `Diamond Sword` |
+| `{item_id}` | Item's internal ID | `diamond_sword` |
 | `{item_amount}` | Item stack size | `1` |
 | `{item_lore}` | Item lore | `Legendary sword` |
 | `{item_enchantments}` | Item enchantments | `Sharpness V` |

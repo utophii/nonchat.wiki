@@ -23,11 +23,6 @@ nonchat is designed to work seamlessly with other popular Minecraft plugins. Thi
    format: "%luckperms_prefix% %player_name% %luckperms_suffix%: {message}"
    ```
 
-**Available Placeholders:**
-- `%luckperms_prefix%` - Player's prefix
-- `%luckperms_suffix%` - Player's suffix
-- `%luckperms_meta_<key>%` - Custom metadata
-
 #### PlaceholderAPI
 **Purpose:** Expand placeholder functionality
 
@@ -71,9 +66,8 @@ nonchat is designed to work seamlessly with other popular Minecraft plugins. Thi
 **Configuration:**
 ```yaml
 # In DiscordSRV config.yml
-Discord:
-  gameChannel: "minecraft-chat"  # Channel for Minecraft messages
-  consoleChannel: "server-console" # Channel for console output
+BotToken: "token"
+Channels: {"global": "id"}
 ```
 
 **Message Flow:**
@@ -97,11 +91,6 @@ Discord:
    ```yaml
    format: "[%vault_eco_balance%] %player_name%: {message}"
    ```
-
-**Available Placeholders:**
-- `%vault_eco_balance%` - Player's balance
-- `%vault_eco_currency%` - Currency name
-- `%vault_group%` - Player's primary group
 
 ## ⚙️ Integration Configuration
 
@@ -140,7 +129,7 @@ groups:
       - nonchat.me
       - nonchat.roll
       - nonchat.channel
-      - nonchat.bubblechat
+      - nonchat.chatbubbles
     meta:
       prefix: "&7[&fPlayer&7]"
       suffix: ""
@@ -182,48 +171,6 @@ groups:
       - nonchat.chat.staff.send
       - nonchat.chat.staff.receive
       - nonchat.chat.staff.spy
-```
-
-## 🌐 DiscordSRV Integration
-
-### Advanced Configuration
-
-#### Custom Message Formats
-```yaml
-# In DiscordSRV config.yml
-Discord:
-  chatChannel: "minecraft-chat"
-  consoleChannel: "server-console"
-  
-  # Message formats
-  MINECRAFT_TO_DISCORD:
-    enabled: true
-    format: "**%username%**: %message%"
-  
-  DISCORD_TO_MINECRAFT:
-    enabled: true
-    format: "&9[Discord] &b%username%&f: %message%"
-```
-
-#### Channel Linking
-```yaml
-# Link specific Discord channels to Minecraft channels
-channels:
-  global:
-    discord-channel: "global-chat"
-  
-  staff:
-    discord-channel: "staff-chat"
-```
-
-### Webhook Integration
-DiscordSRV uses webhooks for better username and avatar display:
-
-```yaml
-Discord:
-  useWebhooks: true
-  webhookAvatarUrl: "https://crafatar.com/avatars/%uuid%"
-  webhookUsername: "%username%"
 ```
 
 ## 💰 Economy Integration
@@ -299,128 +246,9 @@ format: "[%server_online%/%server_max_players%] %player_name%: {message}"
 format: "[%server_time% %server_weather%] %player_name%: {message}"
 ```
 
-## 🔧 Advanced Integration Scenarios
-
-### Multi-Server Setup
-
-#### BungeeCord/Velocity Integration
-```yaml
-# Each server has its own nonchat config
-# Use PlaceholderAPI placeholders for network-wide info
-format: "[%bungee_server_id%] %player_name%: {message}"
-```
-
-#### Cross-Server Chat
-```yaml
-channels:
-  network:
-    enabled: true
-    format: "§4[§cNetwork§4] §f%player_name%§f: §f{message}"
-    radius: -1
-    discord-channel: "network-chat"
-```
-
-### Roleplay Server Integration
-
-#### Character Systems
-```yaml
-# Integration with character plugins
-format: "[%character_name%] %player_name%: {message}"
-hover-text:
-  format:
-    - "%character_name% (%character_race% %character_class%)"
-    - "Played by: %player_name%"
-    - "Health: %character_health%"
-    - "Level: %character_level%"
-```
-
-#### Economy Integration for RP
-```yaml
-channels:
-  rp-trade:
-    format: "§6[§eRP Trade§6] §f%character_name% §7[§a%character_money%§7]: §f{message}"
-    character: '$'
-```
-
-### Minigame Server Integration
-
-#### Game-Specific Channels
-```yaml
-channels:
-  lobby:
-    format: "§a[Lobby] %player_name%: {message}"
-    radius: "world"
-  
-  game:
-    format: "§c[Game] %player_name% [%game_score%]: {message}"
-    radius: -1
-  
-  team:
-    format: "§b[Team] %player_name%: {message}"
-    radius: -1
-    send-permission: "nonchat.team"
-```
-
-## 🚀 Performance Optimization
-
-### Integration Best Practices
-
-#### Placeholder Caching
-```yaml
-# Use static placeholders where possible
-format: "[%static_prefix%] %player_name%: {message}"
-```
-
-#### Selective Integration
-```yaml
-# Only enable needed integrations
-interactive-placeholders:
-  enabled: true
-  item-enabled: true
-  ping-enabled: false  # Disable if not needed
-```
-
-#### Permission Optimization
-```yaml
-# Group permissions efficiently
-groups:
-  default:
-    permissions:
-      - nonchat.message
-      - nonchat.reply
-      # ... other basic permissions
-```
-
 ## 🔧 Troubleshooting Integration Issues
 
 ### Common Problems
-
-#### Placeholders Not Working
-**Symptoms:** Placeholders appear as plain text or show errors
-
-**Solutions:**
-1. Verify PlaceholderAPI is installed and enabled
-2. Check if required expansions are installed:
-   ```bash
-   /papi list
-   ```
-3. Test placeholders individually:
-   ```bash
-   /papi parse %player_name%
-   ```
-4. Check nonchat configuration for syntax errors
-
-#### DiscordSRV Not Syncing
-**Symptoms:** Messages not appearing between Discord and Minecraft
-
-**Solutions:**
-1. Verify DiscordSRV is properly configured
-2. Check bot permissions in Discord
-3. Ensure channel linking is correct
-4. Test DiscordSRV commands:
-   ```bash
-   /discord debug
-   ```
 
 #### LuckPerms Prefixes Not Showing
 **Symptoms:** Chat formats show `%luckperms_prefix%` as plain text

@@ -12,12 +12,13 @@ Welcome to the official documentation for **nonchat** - the most elegant chat so
 - [Chat Channels](Channels)
 - [Interactive Placeholders](Placeholders)
 - [Plugin Integration](Integration)
+- [Custom Death Messages](DeathMessages)
 - [Frequently Asked Questions](FAQ)
 - [Troubleshooting](Troubleshooting)
 
 ## 🚀 Quick Start
 
-1. Download the latest version from [Modrinth](https://modrinth.com/plugin/nonchat)
+1. Download the latest version (1.5.9) from [Modrinth](https://modrinth.com/plugin/nonchat)
 2. Place the `.jar` file in your server's `plugins` folder
 3. Start/restart your server
 4. Configure the plugin in `plugins/nonchat/config.yml`
