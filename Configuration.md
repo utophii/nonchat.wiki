@@ -69,7 +69,7 @@ interactive-placeholders:
       permission: ""
       format: "&f[{item_name}]"
       hover-text:
-        - "&#FFAFFBItem: &f{item_name}"
+        - "&#FFAFFBItem ID: &f{item_id}"
         - "&#FFAFFBAmount: &f{item_amount}"
         - "&#FFAFFBLore: &f{item_lore}"
         - "&#FFAFFBEnchantments: &f{item_enchantments}"
@@ -124,7 +124,7 @@ channels:
     display-name: "Channel Name"  # Display name
     format: "chat format"         # Message format
     radius: -1          # Chat radius (-1 = global)
-    character: '!'      # Trigger character/word
+    character: '!'      # Trigger string/word (max 10 chars, no spaces)
     send-permission: "" # Permission to send messages
     receive-permission: "" # Permission to receive messages
     cooldown: 0         # Cooldown in seconds
@@ -140,7 +140,7 @@ channels:
 | `display-name` | string | Name shown to players | `"Global Chat"` |
 | `format` | string | Chat message format | `"§7[%display%] %player%: {message}"` |
 | `radius` | number/string | Chat range in blocks | `-1` (global), `100` (local), `world` |
-| `character` | char | Channel trigger character | `'!'`, `'@'`, `''` (none) |
+| `character` | char/string | Channel trigger string | `'!'`, `'@'`, `'!staff'`, `''` (none) |
 | `send-permission` | string | Permission to send messages | `"nonchat.chat.global"` |
 | `receive-permission` | string | Permission to receive messages | `"nonchat.chat.global"` |
 | `cooldown` | number | Seconds between messages | `5` |
@@ -277,10 +277,12 @@ broadcast:
     enabled: true                    # Enable this broadcast
     message: "Welcome to our server!" # Message content
     interval: 60                    # Interval in seconds
+    display-in-console: true        # Whether this auto-broadcast should also be logged to console
 ```
 
 ### Broadcast Placeholders
 - `{message}` - The broadcast message content
+- PlaceholderAPI placeholders are resolved per player for auto-broadcasts
 
 ## 💭 Chat Bubbles Configuration
 
@@ -289,12 +291,14 @@ chat-bubbles:
   enabled: true          # Enable chat bubbles
   duration: 5            # Duration in seconds
   height: 2.5            # Height above player in blocks
-  background-color: "#000000"  # Configurable background color
+  background-color: "#00000000"  # Supports #RRGGBB and #RRGGBBAA
   scale: 1.0             # Overall scale of the chat bubble
   scale-x: 1.0           # Individual axis scale multipliers
   scale-y: 1.0
   scale-z: 1.0
 ```
+
+Transparent chat bubble backgrounds use ARGB colors and work only on 1.19.4+ and newer.
 
 ## 🎭 Roleplay Commands Configuration
 

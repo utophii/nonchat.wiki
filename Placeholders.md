@@ -112,7 +112,7 @@ interactive-placeholders:
       placeholder: "item"
       format: "&f[{item_name}]"
       hover-text:
-        - "&#FFAFFBItem: &f{item_name}"
+        - "&#FFAFFBItem ID: &f{item_id}"
         - "&#FFAFFBAmount: &f{item_amount}"
         - "&#FFAFFBLore: &f{item_lore}"
         - "&#FFAFFBEnchantments: &f{item_enchantments}"
@@ -210,9 +210,12 @@ inventory:
 ### Main Configuration
 ```yaml
 interactive-placeholders:
-  enabled: true          # Master switch for all interactive placeholders
-  item-enabled: true     # Enable/disable [item] placeholder
-  ping-enabled: true     # Enable/disable [ping] placeholder
+  enabled: true
+  custom-placeholders:
+    item:
+      enabled: true
+    ping:
+      enabled: true
 ```
 
 ### Permission Requirements
@@ -292,7 +295,7 @@ Hey everyone! My [ping] is pretty good today. Check out my new [item]!
 ### Compatibility
 
 #### Minecraft Versions
-- **Supported:** 1.16 - 1.21.8
+- **Supported:** 1.16 - 26.1
 - **Client Requirements:** Vanilla client (no mods needed)
 - **Server Requirements:** Spigot/Paper/Purpur/Folia
 
@@ -384,14 +387,14 @@ We're open to suggestions for new interactive placeholders! Suggest ideas on our
    ```yaml
    interactive-placeholders:
      enabled: true
+     custom-placeholders:
+       item:
+         enabled: true
+       ping:
+         enabled: true
    ```
-2. Verify specific placeholder is enabled:
-   ```yaml
-   item-enabled: true
-   ping-enabled: true
-   ```
-3. Reload the plugin: `/nonchat reload`
-4. Check console for errors
+2. Reload the plugin: `/nonchat reload`
+3. Check console for errors
 
 #### [item] Shows "Air" When Holding Item
 **Problem:** Placeholder shows "Air" even when holding an item
@@ -419,8 +422,11 @@ We're open to suggestions for new interactive placeholders! Suggest ideas on our
    ```yaml
    interactive-placeholders:
      enabled: true
-     item-enabled: false  # Disable if causing issues
-     ping-enabled: true
+     custom-placeholders:
+       item:
+         enabled: false
+       ping:
+         enabled: true
    ```
 2. Consider limiting usage during peak times
 3. Check overall server performance

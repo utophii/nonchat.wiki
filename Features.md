@@ -6,6 +6,7 @@ nonchat offers a comprehensive set of features to enhance your server's chat exp
 
 ### Overview
 nonchat provides fully customizable chat formats with support for:
+- LuckPerms-style HEX (`&x&R&G&B&R&G&B`)
 - HEX colors (`&#FF0000` or `§x§F§F§0§0§0§0`)
 - [Minimessage colors](https://docs.advntr.dev/minimessage/format.html) (`<gradient:#FF0000>`)
 - Legacy Minecraft color codes (`§c`)
@@ -83,6 +84,7 @@ Players can mention each other in chat using `@username`. The mentioned player r
 - Sound notification (configurable sound, volume, and pitch)
 - Hover text showing who mentioned them
 - Optional coloring of @mentions in the sender's message
+- Autocomplete suggestions for visible online players while typing
 
 ### Configuration
 ```yaml
@@ -115,12 +117,14 @@ chat-bubbles:
   enabled: true
   duration: 5           # Duration in seconds
   height: 2.5           # Height above player in blocks
-  background-color: "#000000"  # Configurable background color
+  background-color: "#00000000"  # Supports #RRGGBB and #RRGGBBAA
 ```
 
+Transparent backgrounds are available through ARGB colors. For transparent chat bubbles, Only for 1.19.4+ and newer.
+
 ### Requirements
-- ProtocolLib (for advanced features)
-- Client-side mod support for enhanced visuals
+- PlaceholderAPI
+- LuckPerms
 
 ## 📢 Auto Broadcasting
 
@@ -129,6 +133,8 @@ chat-bubbles:
 - Random message selection
 - Customizable broadcast format
 - Per-message interval settings
+- PlaceholderAPI placeholders parsed per player
+- Per-message console logging control
 
 ### Configuration
 ```yaml
@@ -140,6 +146,7 @@ broadcast:
     enabled: true
     message: "This message will be sent every 60 seconds"
     interval: 60
+    display-in-console: true
 ```
 
 ### Commands
@@ -293,9 +300,12 @@ Shows the currently held item with detailed information:
 ### Configuration
 ```yaml
 interactive-placeholders:
-  enabled: true      # Enable all interactive placeholders
-  item-enabled: true # Enable [item] specifically
-  ping-enabled: true # Enable [ping] specifically
+  enabled: true
+  custom-placeholders:
+    item:
+      enabled: true
+    ping:
+      enabled: true
 ```
 
 ## 🔗 DiscordSRV Integration

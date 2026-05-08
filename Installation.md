@@ -5,7 +5,7 @@ This guide will help you install and configure nonchat on your Minecraft server.
 ## 📥 Requirements
 
 ### Server Requirements
-- **Minecraft Version:** 1.16 - 1.21.11
+- **Minecraft Version:** 1.16 - 26.1
 - **Java Version:** 21
 - **Server Software:** Bukkit, Spigot, Paper, Purpur
 
@@ -20,7 +20,7 @@ This guide will help you install and configure nonchat on your Minecraft server.
 ## 🚀 Installation Steps
 
 ### Step 1: Download the Plugin
-1. Download the latest version (1.5.9) of nonchat from [Modrinth](https://modrinth.com/plugin/nonchat)
+1. Download the latest version (`1.6.0`) of nonchat from [Modrinth](https://modrinth.com/plugin/nonchat)
 2. Make sure you have all required dependencies installed
 
 ### Step 2: Install Dependencies
@@ -61,7 +61,7 @@ channels:
     enabled: true
     display-name: "Global"
     format: "§7(§6G§7)§r %luckperms_prefix% §f%player_name%§r %luckperms_suffix%§7: §f{message}"
-    radius: -1  # -1 = global chat, world_nether = only in nether
+    radius: -1  # -1 = global chat, "world" = same world only
     character: '!'
   
   local:
@@ -152,6 +152,11 @@ The plugin includes a PlaceholderAPI expansion with these placeholders:
 ### Test Interactive Placeholders
 1. Hold an item and type: `Check out this [item]!`
 2. Type: `My ping is [ping]`
+
+### Test Mentions
+1. Start typing `@` in chat and confirm online player names appear in autocomplete
+2. Send a message with `@PlayerName`
+3. Confirm the target receives the configured mention notification and sound
 
 ## 🚨 Troubleshooting
 

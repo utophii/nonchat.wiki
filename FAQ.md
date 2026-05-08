@@ -5,7 +5,7 @@ This page answers common questions about nonchat plugin usage, configuration, an
 ## 🚀 General Questions
 
 ### What is nonchat?
-nonchat is a comprehensive chat management plugin for Minecraft servers (versions 1.16-1.21.8). It offers features like custom chat formats, multiple channels, interactive placeholders, content filtering, and more.
+nonchat is a comprehensive chat management plugin for Minecraft servers (versions 1.16-26.1). It offers features like custom chat formats, multiple channels, interactive placeholders, content filtering, and more.
 
 ### What server types are supported?
 nonchat supports:
@@ -37,7 +37,7 @@ nonchat supports:
 ### The plugin won't load, what should I do?
 Check these common issues:
 1. **Missing dependencies** - Ensure LuckPerms and PlaceholderAPI are installed
-2. **Wrong Minecraft version** - Verify your server version is supported (1.16-1.21.8)
+2. **Wrong Minecraft version** - Verify your server version is supported (1.16-26.1)
 3. **Java version** - Make sure you're using Java 21+
 4. **Console errors** - Check server console for specific error messages
 
@@ -118,11 +118,17 @@ Check these settings:
 ```yaml
 interactive-placeholders:
   enabled: true
-  item-enabled: true
-  ping-enabled: true
+  custom-placeholders:
+    item:
+      enabled: true
+    ping:
+      enabled: true
 ```
 
 Also ensure the feature is enabled in your config and reload with `/nonchat reload`.
+
+### Is there autocomplete for mentions?
+Yes. In `1.6.0`, nonchat adds chat autocomplete for `@mentions` and suggests visible online players while you type.
 
 ### Can I create custom interactive placeholders?
 Yes! You can create custom interactive placeholders in your configuration:
@@ -246,6 +252,7 @@ broadcast:
     enabled: true
     message: "Welcome to our server!"
     interval: 300  # 5 minutes
+    display-in-console: true
 ```
 
 ### Can I have multiple broadcast messages?
@@ -271,7 +278,10 @@ chat-bubbles:
   enabled: true
   duration: 5      # Show for 5 seconds
   height: 2.5      # 2.5 blocks above player
+  background-color: "#00000000"  # Supports #RRGGBB and #RRGGBBAA
 ```
+
+Transparent bubble backgrounds are supported with ARGB colors. For transparent backgrounds, Only for 1.19.4+ and newer.
 
 ### Do chat bubbles require client mods?
 No, chat bubbles work with vanilla Minecraft clients. However, ProtocolLib may be required for advanced features.

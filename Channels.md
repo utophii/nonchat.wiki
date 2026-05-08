@@ -45,7 +45,7 @@ channels:
 | `display-name` | string | Name shown in channel listings | `"Channel"` |
 | `format` | string | Chat message format (must include `{message}`) | `"%player%: {message}"` |
 | `radius` | number/string | Chat range in blocks | `-1` |
-| `character` | char/string | Channel trigger character (supports multi-character up to 10 chars) | `''` |
+| `character` | char/string | Channel trigger string (supports multi-character up to 10 chars, no spaces) | `''` |
 | `send-permission` | string | Permission required to send messages | `""` |
 | `receive-permission` | string | Permission required to receive messages | `""` |
 | `cooldown` | number | Seconds between messages | `0` |
@@ -121,6 +121,7 @@ world:
 - Requires specific permissions to access
 - Perfect for staff communication
 - Can be combined with other restrictions
+- Trigger strings must be unique between channels
 
 ## 🎯 Channel Management
 
@@ -184,6 +185,10 @@ Options format: `key:value`
 # Create a help channel
 /channel create help "Help Channel" format:§9[Help] %player_name%: {message} character:'?'
 ```
+
+Notes:
+- Channel IDs accept only lowercase letters, numbers, and hyphens.
+- Trigger strings cannot contain spaces, must be unique, and are limited to 10 characters.
 
 #### Edit Existing Channel
 ```bash

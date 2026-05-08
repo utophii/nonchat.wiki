@@ -38,7 +38,7 @@ If you can't resolve your issue:
 
 **Solution:**
 1. Check your server version with `/version`
-2. Upgrade to Minecraft 1.16-1.21.11
+2. Upgrade to Minecraft 1.16-26.1
 3. Or use a compatible nonchat version
 
 #### Java Version Issues
@@ -191,9 +191,12 @@ channels:
 Check configuration in `config.yml`:
 ```yaml
 interactive-placeholders:
-  enabled: true      # Master switch
-  item-enabled: true # Enable [item]
-  ping-enabled: true # Enable [ping]
+  enabled: true
+  custom-placeholders:
+    item:
+      enabled: true
+    ping:
+      enabled: true
 ```
 
 #### Configuration Not Reloaded

@@ -18,7 +18,7 @@ Welcome to the official documentation for **nonchat** - the most elegant chat so
 
 ## 🚀 Quick Start
 
-1. Download the latest version (1.5.9) from [Modrinth](https://modrinth.com/plugin/nonchat)
+1. Download the latest version (`1.6.0`) from [Modrinth](https://modrinth.com/plugin/nonchat)
 2. Place the `.jar` file in your server's `plugins` folder
 3. Start/restart your server
 4. Configure the plugin in `plugins/nonchat/config.yml`
@@ -36,7 +36,7 @@ nonchat is a powerful and feature-rich chat management plugin for Minecraft that
 
 - 🎨 Customizable chat formats with HEX color support
 - 💬 Enhanced private messaging system with hover text and click-to-reply
-- 🔔 Player mentions with customizable sounds, colors, and highlights
+- 🔔 Player mentions with customizable sounds, colors, highlights, and @mention autocomplete
 - 💭 Chat bubbles above players' heads
 - 📢 Automatic broadcasting system
 - 🛡️ Advanced content filtering (word filter, caps filter, anti-ad, anti-spam)
