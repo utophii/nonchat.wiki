@@ -373,7 +373,7 @@ Currently exploring [world]
 - Shows player count in world
 
 ### Community Suggestions
-We're open to suggestions for new interactive placeholders! Suggest ideas on our [Discord](https://discord.gg/NAWsxe3J3R) or [GitHub Issues](https://github.com/nonxedy/nonchat/issues).
+We're open to suggestions for new interactive placeholders! Suggest ideas on our [Discord](https://discord.gg/NAWsxe3J3R) or [GitHub Issues](https://github.com/utophii/nonchat/issues).
 
 ## 🔧 Troubleshooting
 
@@ -449,7 +449,7 @@ This will show detailed information about placeholder processing in the console.
 ---
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/nonxedy/nonchat/main/assets/nonchat-logo.png" alt="nonchat Logo" width="100"/>
+  <img src="https://raw.githubusercontent.com/utophii/nonchat/main/assets/nonchat-logo.png" alt="nonchat Logo" width="100"/>
   
   Make your chat more interactive with dynamic placeholders!
 </div>

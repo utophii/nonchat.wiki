@@ -319,7 +319,7 @@ This will log detailed information about death message processing to the console
 ---
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/nonxedy/nonchat/main/assets/nonchat-logo.png" alt="nonchat Logo" width="100"/>
+  <img src="https://raw.githubusercontent.com/utophii/nonchat/main/assets/nonchat-logo.png" alt="nonchat Logo" width="100"/>
   
   Customize your server's death messages!
 </div>

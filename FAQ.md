@@ -411,7 +411,7 @@ It's not recommended as it may cause conflicts. Disable other chat management pl
 
 ### Where can I get support?
 - **Discord**: [Join our Discord server](https://discord.gg/NAWsxe3J3R)
-- **GitHub Issues**: [Report bugs or request features](https://github.com/nonxedy/nonchat/issues)
+- **GitHub Issues**: [Report bugs or request features](https://github.com/utophii/nonchat/issues)
 - **Wiki**: Check other documentation pages
 
 ### How do I report a bug?

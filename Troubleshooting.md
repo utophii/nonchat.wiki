@@ -13,7 +13,7 @@ This page provides comprehensive troubleshooting guidance for common issues with
 ### Getting Help
 If you can't resolve your issue:
 - **Discord**: [Join our support server](https://discord.gg/NAWsxe3J3R)
-- **GitHub Issues**: [Report bugs here](https://github.com/nonxedy/nonchat/issues)
+- **GitHub Issues**: [Report bugs here](https://github.com/utophii/nonchat/issues)
 - **FAQ**: Check the [Frequently Asked Questions](FAQ)
 
 ## 🚨 Plugin Won't Load

@@ -186,7 +186,7 @@ The plugin includes a PlaceholderAPI expansion with these placeholders:
 If you encounter issues:
 1. Check the [Troubleshooting](Troubleshooting.md) page
 2. Visit our [Discord Community](https://discord.gg/NAWsxe3J3R)
-3. Create an issue on [GitHub](https://github.com/nonxedy/nonchat/issues)
+3. Create an issue on [GitHub](https://github.com/utophii/nonchat/issues)
 
 ---
 
@@ -199,7 +199,7 @@ After completing the installation:
 4. Check out [Interactive Placeholders](Placeholders)
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/nonxedy/nonchat/main/assets/nonchat-logo.png" alt="nonchat Logo" width="100"/>
+  <img src="https://raw.githubusercontent.com/utophii/nonchat/main/assets/nonchat-logo.png" alt="nonchat Logo" width="100"/>
   
   Ready to enhance your server's chat experience!
 </div>

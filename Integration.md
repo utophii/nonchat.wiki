@@ -300,7 +300,7 @@ This provides detailed logs about:
 ---
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/nonxedy/nonchat/main/assets/nonchat-logo.png" alt="nonchat Logo" width="100"/>
+  <img src="https://raw.githubusercontent.com/utophii/nonchat/main/assets/nonchat-logo.png" alt="nonchat Logo" width="100"/>
   
   Maximize nonchat's potential with plugin integrations!
 </div>

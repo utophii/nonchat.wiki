@@ -25,10 +25,10 @@ Welcome to the official documentation for **nonchat** - the most elegant chat so
 
 ## 🔗 Useful Links
 
-- [GitHub Repository](https://github.com/nonxedy/nonchat)
+- [GitHub Repository](https://github.com/utophii/nonchat)
 - [Modrinth Page](https://modrinth.com/plugin/nonchat)
 - [Discord Community](https://discord.gg/NAWsxe3J3R)
-- [Issue Tracker](https://github.com/nonxedy/nonchat/issues)
+- [Issue Tracker](https://github.com/utophii/nonchat/issues)
 
 ## 📝 About the Plugin
 
@@ -51,7 +51,7 @@ nonchat is a powerful and feature-rich chat management plugin for Minecraft that
 ---
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/nonxedy/nonchat/main/assets/nonchat-logo.png" alt="nonchat Logo" width="150"/>
+  <img src="https://raw.githubusercontent.com/utophii/nonchat/main/assets/nonchat-logo.png" alt="nonchat Logo" width="150"/>
   
-  Made with ❤️ by nonxedy
+  Made with ❤️ by utophii
 </div>
