@@ -14,12 +14,21 @@ This page provides detailed documentation for all configuration options availabl
 - **Purpose:** Localization and message customization
 - **Languages:** English (en), Russian (ru), Spanish (es)
 
+### Death Messages
+- **File:** `plugins/nonchat/deaths.yml`
+- **Purpose:** Custom death messages ([DeathMessages](DeathMessages))
+
+### Ignore Storage
+- **File:** `plugins/nonchat/ignore.yml`
+- **Purpose:** Persistent ignore lists (since `1.6.3`), stored by UUID
+- **Note:** Managed by the plugin - do not edit while the server is running
+
 ## ⚙️ Main Configuration Options
 
 ### Basic Settings
 
 ```yaml
-# Plugin language (en, ru)
+# Plugin language (en, ru, es)
 language: en
 
 # Enable debug mode for troubleshooting
@@ -113,6 +122,20 @@ mention-colors:
   color: "&#FFAFFB"
 ```
 
+### Mentions
+
+```yaml
+mentions:
+  # If true, typing an online player's name mentions them even without '@'
+  allow-without-at: false
+```
+
+| Option | Type | Description | Default |
+|--------|------|-------------|---------|
+| `mentions.allow-without-at` | boolean | Treat a bare online player name (e.g. `Steve`) as a mention, in addition to `@Steve` | `false` |
+
+> Enabling `allow-without-at` on servers with short or common player names may cause unintended mentions.
+
 ## 📡 Chat Channels Configuration
 
 ### Channel Structure
@@ -130,6 +153,7 @@ channels:
     cooldown: 0         # Cooldown in seconds
     min-length: 0       # Minimum message length
     max-length: -1      # Maximum message length (-1 = unlimited)
+    switch-message: ""  # Message shown when switching to this channel
 ```
 
 ### Channel Options Explained
@@ -139,13 +163,38 @@ channels:
 | `enabled` | boolean | Whether the channel is active | `true` |
 | `display-name` | string | Name shown to players | `"Global Chat"` |
 | `format` | string | Chat message format | `"§7[%display%] %player%: {message}"` |
-| `radius` | number/string | Chat range in blocks | `-1` (global), `100` (local), `world` |
+| `radius` | number/string/list/map | Chat range in blocks, world scope, or per-world radii | `-1` (global), `100` (local), `world`, `[world, lobby]` |
 | `character` | char/string | Channel trigger string | `'!'`, `'@'`, `'!staff'`, `''` (none) |
 | `send-permission` | string | Permission to send messages | `"nonchat.chat.global"` |
 | `receive-permission` | string | Permission to receive messages | `"nonchat.chat.global"` |
 | `cooldown` | number | Seconds between messages | `5` |
 | `min-length` | number | Minimum message length | `1` |
 | `max-length` | number | Maximum message length | `256` |
+| `switch-message` | string | Message sent when the player switches to this channel | `"&aYou joined staff chat"` |
+
+### Multi-World Channels
+
+`radius` also accepts a list of worlds or a per-world map:
+
+```yaml
+channels:
+  local:
+    # Different radius per world
+    radius:
+      world: 100
+      world_nether: 50
+      lobby: -1
+
+  survival:
+    # One shared chat for several worlds, no distance limit
+    radius:
+      - world
+      - world_nether
+      - world_the_end
+```
+
+The radius of the sender's world is used; players in unlisted worlds do not receive the message.
+See [Chat Channels](Channels) for details.
 
 ### Default Channels
 
@@ -162,6 +211,7 @@ channels:
     cooldown: 0
     min-length: 0
     max-length: -1
+    switch-message: ""
   
   local:
     enabled: true
@@ -174,6 +224,7 @@ channels:
     cooldown: 0
     min-length: 0
     max-length: -1
+    switch-message: ""
   
   staff:
     enabled: true
@@ -186,6 +237,7 @@ channels:
     cooldown: 0
     min-length: 0
     max-length: -1
+    switch-message: ""
 ```
 
 ## 👋 Join & Quit Messages Configuration
@@ -252,9 +304,41 @@ private-chat:
     # Command executed when clicking to reply. Use {sender} as a placeholder
     reply-command: "/msg {sender} "
 
+  # Optionally restrict private messages and their player tab-completions by world
+  world-separation:
+    enabled: false
+    # Worlds in the same group can message one another. Worlds not listed in a
+    # group are isolated to their exact world. World names are case-insensitive
+    groups:
+      main:
+        - world
+        - world_nether
+        - world_the_end
+      # Example: a player in world1 can only message another player in world1
+      # world1:
+      #   - world1
+
 # Format for spy mode messages
 spy-format: "§f{sender} §7-> §f{target}§7: §7{message}"
 ```
+
+### Private Message World Separation
+
+Added in `1.6.4`. When `private-chat.world-separation.enabled` is `true`:
+
+| Behaviour | Description |
+|-----------|-------------|
+| `/msg`, `/tell`, `/w` | Only players inside the sender's world group can be messaged |
+| Tab-completion | Player suggestions and `@mention` suggestions are filtered by the same rule |
+| `/reply` | Follows the same restriction |
+| `/spy` | Spies only see conversations inside their own world group, unless they have `nonchat.spy.all` |
+| Blocked targets | Reported as "player not found", so players from other scopes are not exposed |
+
+Rules:
+- Worlds listed in the same group can talk to each other
+- A world that is not listed in any group can only talk to itself
+- World names are case-insensitive
+- Console senders are never restricted
 
 ### Available Placeholders
 - `{sender}` - Sender's name
@@ -341,11 +425,29 @@ hover-text:
 
 ```yaml
 banned-words:
-  - "spam"
-  - "badword"
-  - "anotherbadword"
-  - "плохой"
+  # Enable/disable the word blocking feature
+  enabled: true
+
+  # Simple text matching (case-insensitive)
+  words:
+    - "spam"
+    - "badword"
+    - "anotherbadword"
+    - "плохой"
+
+  # Regex patterns for advanced filtering (case-insensitive)
+  patterns:
+    - '.*\btest\b.*'      # any message containing the word "test"
+    - '.*\d{4,}.*'        # 4 or more consecutive digits
 ```
+
+| Option | Type | Description |
+|--------|------|-------------|
+| `enabled` | boolean | Enable the word filter |
+| `words` | array | Plain words that are blocked (case-insensitive) |
+| `patterns` | array | Regex patterns that block a message when matched |
+
+Players with `nonchat.antiblockedwords` bypass this filter.
 
 ### Caps Filter
 

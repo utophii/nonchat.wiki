@@ -34,11 +34,11 @@ If you can't resolve your issue:
 3. Restart server
 
 #### Wrong Minecraft Version
-**Error:** `Plugin nonchat is designed for Minecraft 1.16+ but this server is running 1.15.2`
+**Error:** `Plugin nonchat is designed for Minecraft 1.16.5+ but this server is running 1.15.2`
 
 **Solution:**
 1. Check your server version with `/version`
-2. Upgrade to Minecraft 1.16-26.1
+2. Upgrade to Minecraft 1.16.5-26.2 (the minimum supported version is 1.16.5)
 3. Or use a compatible nonchat version
 
 #### Java Version Issues
@@ -92,7 +92,6 @@ channels:
           - nonchat.message
           - nonchat.reply
           - nonchat.help
-          - nonchat.version
           - nonchat.ignore
           - nonchat.me
           - nonchat.roll
@@ -122,6 +121,34 @@ channels:
   local:
     radius: 100  # Players must be within 100 blocks
     # For global chat, use: radius: -1
+```
+
+#### Cross-World Messages Missing
+**Symptom:** Players in other worlds never see the channel
+
+**Solution:**
+A numeric radius only works inside the sender's world. Use the multi-world form:
+```yaml
+channels:
+  local:
+    radius:
+      world: 100        # per-world radius
+      world_nether: 50
+  survival:
+    radius:             # shared chat, no distance limit
+      - world
+      - world_nether
+```
+Worlds that are not listed do not receive messages. World names are case-insensitive.
+
+#### Unexpected Mention Pings
+**Symptom:** Players are pinged without an `@`
+
+**Solution:**
+Disable name-only mentions:
+```yaml
+mentions:
+  allow-without-at: false
 ```
 
 ## 📡 Channel Issues
@@ -240,18 +267,25 @@ groups:
 ```
 
 #### Player Not Found
-**Symptom:** "Player is offline" error
+**Symptom:** "Player is offline" / "player not found" error
 
 **Solution:**
 1. Check if player is online: `/list`
 2. Verify exact username spelling
 3. Player may be in vanish mode
+4. Check `private-chat.world-separation` - players outside your world group are
+   intentionally reported as not found:
+   ```yaml
+   private-chat:
+     world-separation:
+       enabled: false   # disable, or add both worlds to the same group
+   ```
 
 #### Message Not Delivered
 **Symptom:** Messages sent but not received
 
 **Solution:**
-1. Check if target is ignoring sender: `/ignore list`
+1. Check if the target is ignoring the sender (ignore data is stored in `plugins/nonchat/ignore.yml`)
 2. Verify target has `nonchat.message` permission
 3. Check if message delivery notifications are enabled:
    ```yaml

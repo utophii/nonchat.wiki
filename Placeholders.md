@@ -15,11 +15,15 @@ Interactive placeholders are special codes that players can type in chat message
 nonchat also supports PlaceholderAPI placeholders for use in formats and messages:
 
 ### Available Placeholders
-- `%nonchat_current_channel%` - Shows the player's current chat channel name
-- `%nonchat_ping%` - Player's ping in milliseconds
-- And many more through other plugins...
+nonchat registers its own PlaceholderAPI expansion with the following placeholders:
 
-**Example:** `I'm in %nonchat_current_channel% channel with %nonchat_ping%ms ping`
+- `%nonchat_current_channel%` - The player's current chat channel
+- `%nonchat_spy_enabled%` - Whether spy mode is enabled for the player
+- `%nonchat_bubble_enabled%` - Whether chat bubbles are enabled
+- `%nonchat_caps_filter_enabled%` - Whether the caps filter is enabled
+
+Their output text is customizable in the language files under `placeholders.*`.
+Placeholders from other plugins (for example `%player_ping%`) can be used as well.
 
 ## 📡 Available Interactive Placeholders
 
@@ -295,7 +299,7 @@ Hey everyone! My [ping] is pretty good today. Check out my new [item]!
 ### Compatibility
 
 #### Minecraft Versions
-- **Supported:** 1.16 - 26.1
+- **Supported:** 1.16.5 - 26.2
 - **Client Requirements:** Vanilla client (no mods needed)
 - **Server Requirements:** Spigot/Paper/Purpur/Folia
 

@@ -18,7 +18,7 @@ Welcome to the official documentation for **nonchat** - the most elegant chat so
 
 ## 🚀 Quick Start
 
-1. Download the latest version (`1.6.0`) from [Modrinth](https://modrinth.com/plugin/nonchat)
+1. Download the latest version (`1.6.4`) from [Modrinth](https://modrinth.com/plugin/nonchat)
 2. Place the `.jar` file in your server's `plugins` folder
 3. Start/restart your server
 4. Configure the plugin in `plugins/nonchat/config.yml`
@@ -42,7 +42,8 @@ nonchat is a powerful and feature-rich chat management plugin for Minecraft that
 - 🛡️ Advanced content filtering (word filter, caps filter, anti-ad, anti-spam)
 - ⚰️ Custom death messages
 - 🎭 Roleplay commands (/me and /roll)
-- 🔒 Multi-channel chat system with permissions and radius control
+- 🔒 Multi-channel chat system with permissions, radius control, and per-world radii
+- 🌍 Optional world separation for private messages and spy mode
 - 💡 Interactive placeholders ([ping], [item]) with custom placeholder support
 - 🔗 DiscordSRV integration for seamless chat synchronization
 - 🎯 Intelligent anti-spam system (repetitive, similar, and flood detection)

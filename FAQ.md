@@ -1,430 +1,325 @@
-# Frequently Asked Questions (FAQ)
+# Custom Death Messages
 
-This page answers common questions about nonchat plugin usage, configuration, and troubleshooting.
+This page provides comprehensive documentation for the custom death messages system in nonchat. This feature allows you to customize death messages based on the cause of death with multiple message variants and advanced tracking capabilities.
 
-## 🚀 General Questions
+## 🎯 Overview
 
-### What is nonchat?
-nonchat is a comprehensive chat management plugin for Minecraft servers (versions 1.16-26.1). It offers features like custom chat formats, multiple channels, interactive placeholders, content filtering, and more.
+The death messages system replaces Minecraft's default death messages with customizable, themed messages that can include player information, killer details, coordinates, and more. The system supports multiple message variants per death cause and tracks indirect deaths (when a player causes another's death indirectly).
 
-### What server types are supported?
-nonchat supports:
-- **Bukkit**
-- **Spigot**
-- **Paper**
-- **Purpur**
-- **Folia** (testing compatibility, automatically detected)
+## 📁 Configuration File
 
-### What are the requirements?
-**Required:**
-- Java 21 or higher
-- LuckPerms (for permissions and prefixes)
-- PlaceholderAPI (for placeholder support)
+The death messages configuration is located at `plugins/nonchat/deaths.yml` and contains several sections for comprehensive customization.
 
-**Optional:**
-- DiscordSRV (for Discord integration)
-- Vault (for economy integration)
+## ⚙️ Global Settings
 
-## ⚙️ Installation & Setup
-
-### How do I install nonchat?
-1. Download the latest version from [Modrinth](https://modrinth.com/plugin/nonchat)
-2. Place the `.jar` file in your server's `plugins` folder
-3. Install required dependencies (LuckPerms, PlaceholderAPI)
-4. Start/restart your server
-5. Configure the plugin in `plugins/nonchat/config.yml`
-
-### The plugin won't load, what should I do?
-Check these common issues:
-1. **Missing dependencies** - Ensure LuckPerms and PlaceholderAPI are installed
-2. **Wrong Minecraft version** - Verify your server version is supported (1.16-26.1)
-3. **Java version** - Make sure you're using Java 21+
-4. **Console errors** - Check server console for specific error messages
-
-### How do I update nonchat?
-1. Stop your server
-2. Replace the old `nonchat.jar` with the new version
-3. Start your server
-4. Check console for any configuration migration messages
-
-## 🎨 Chat Formatting
-
-### How do I customize chat formats?
-Edit the `format` option in your channel configuration:
-
+### Basic Configuration
 ```yaml
-channels:
-  global:
-    format: "§7(§6G§7)§r %luckperms_prefix% §f%player_name%§r %luckperms_suffix%§7: §f{message}"
-```
-
-**Important:** Always include `{message}` in your format, or messages won't appear!
-
-### What placeholders can I use?
-nonchat supports these placeholders:
-- `{message}` - The message content (required)
-- `%player_name%` - Player's username
-- `%luckperms_prefix%` - LuckPerms prefix
-- `%luckperms_suffix%` - LuckPerms suffix
-- `%vault_eco_balance%` - Player's balance (Vault required)
-- Any PlaceholderAPI placeholder
-
-### How do I use colors in chat formats?
-You can use:
-- **HEX colors**: `&#FF0000` for red
-- **Minimessage**: `<red></red>` for red
-- **Legacy colors**: `§c` for red
-- **Format codes**: `§l` for bold, `§o` for italic
-
-Example: `§l§cBold Red Text §r§aNormal Green Text`
-
-## 📡 Chat Channels
-
-### How do I create a new channel?
-Use the in-game command:
-```bash
-/channel create <id> <display-name> [options]
-```
-
-Example: `/channel create vip "VIP Chat" format:§6[VIP] %player_name%: {message}`
-
-### How do channel permissions work?
-Each channel has two permission types:
-- `send-permission` - Required to send messages
-- `receive-permission` - Required to see messages
-
-Example: Players with `nonchat.vip` can send and receive VIP messages.
-
-### What do the radius options mean?
-- `-1` - Global (no distance limit)
-- `100` - 100 block radius
-- `"world"` - Same world only
-
-### How do trigger characters work?
-Trigger characters allow quick channel access:
-- `!Hello` - Sends to channel with `character: '!'`
-- `@Help` - Sends to channel with `character: '@'`
-- No character = Default channel
-
-## 💡 Interactive Placeholders
-
-### How do I use [ping] and [item]?
-Simply type them in chat:
-- `My ping is [ping]` → Shows your connection latency
-- `Check out this [item]!` → Shows your held item
-
-### Why aren't interactive placeholders working?
-Check these settings:
-```yaml
-interactive-placeholders:
-  enabled: true
-  custom-placeholders:
-    item:
-      enabled: true
-    ping:
-      enabled: true
-```
-
-Also ensure the feature is enabled in your config and reload with `/nonchat reload`.
-
-### Is there autocomplete for mentions?
-Yes. In `1.6.0`, nonchat adds chat autocomplete for `@mentions` and suggests visible online players while you type.
-
-### Can I create custom interactive placeholders?
-Yes! You can create custom interactive placeholders in your configuration:
-
-```yaml
-interactive-placeholders:
-  custom-placeholders:
-    location:
-      enabled: true
-      placeholder: "loc"
-      format: "&#FFAFFB[📍]"
-      hover-text:
-        - "Current location: {world}, {x}, {y}, {z}"
-      click-action:
-        type: "command"
-        value: "/tp {player} {x} {y} {z}"
-```
-
-### What variables can I use in custom placeholders?
-Available variables include:
-- `{player}` - Player's username
-- `{world}` - Current world
-- `{x}`, `{y}`, `{z}` - Coordinates
-- `{item_name}` - Held item name
-- `{ping}` - Ping value
-- `{server_name}` - Server name
-- `{online_players}` - Player count
-
-## 🛡️ Content Filtering
-
-### How do I add blocked words?
-Edit the `banned-words` section in config.yml:
-```yaml
-banned-words:
-  - "spam"
-  - "badword"
-  - "anotherbadword"
-```
-
-### How does the anti-advertisement system work?
-The anti-ad system automatically detects:
-- IP addresses
-- Domain names
-- Discord invite links
-- Server advertisements
-
-You can whitelist allowed URLs:
-```yaml
-anti-ad:
-  whitelisted-urls:
-    - "discord.gg/NAWsxe3J3R"
-    - "yourserver.com"
-```
-
-### How do I adjust the caps filter?
-```yaml
-caps-filter:
-  enabled: true
-  max-caps-percentage: 70  # Max 70% capital letters
-  min-length: 4            # Check messages 4+ characters
-```
-
-### How does the anti-spam system work?
-nonchat includes an intelligent anti-spam system with three detection methods:
-
-```yaml
-anti-spam:
+settings:
+  # Enable or disable custom death messages
   enabled: true
   
-  # Repetitive message detection
-  repetitive:
-    enabled: true
-    threshold: 3    # Max identical messages
-    time-window: 10 # Within 10 seconds
+  # Use fallback message if no custom message is found for a cause
+  use-fallback: true
   
-  # Similar message detection
-  similar:
-    enabled: true
-    threshold: 0.85 # Similarity threshold
-    time-window: 30 # Within 30 seconds
+  # Show death coordinates in chat when a player dies
+  show-coordinates: false
   
-  # Flood detection
-  flood:
-    enabled: true
-    max-messages: 5 # Max messages
-    time-window: 5  # Within 5 seconds
+  # Enable debug logging for the death message system
+  debug: false
 ```
 
-### What actions can the anti-spam system take?
-The anti-spam system can:
-- `block` - Block the message from being sent
-- `notify-staff` - Notify staff members
-- Custom commands like `mute %player_name% 60`
-
-## 🔔 Private Messaging
-
-### How do I send private messages?
-Use these commands:
-- `/msg <player> <message>` - Send a message
-- `/r <message>` - Reply to the last message
-- `/ignore <player>` - Ignore/unignore a player
-
-### How does spy mode work?
-Staff with `nonchat.spy` permission can use `/spy` to toggle spy mode, which shows all private messages.
-
-### Why can't I send private messages?
-Check these:
-- You have `nonchat.message` permission
-- The target player is online
-- You're not ignored by the target player
-- The target isn't ignoring you
-
-## 📢 Broadcasting
-
-### How do I set up auto-broadcasts?
-Configure in your config.yml:
+### Entity Name Customization
 ```yaml
-broadcast:
-  random: true
-  example:
-    enabled: true
-    message: "Welcome to our server!"
-    interval: 300  # 5 minutes
-    display-in-console: true
-```
-
-### Can I have multiple broadcast messages?
-Yes, create multiple entries under the broadcast section:
-```yaml
-broadcast:
-  welcome:
-    enabled: true
-    message: "Welcome new players!"
-    interval: 600
+entity-names:
+  # Use the entity's custom name (name tag) if it has one
+  use-entity-nametags: true
   
-  rules:
-    enabled: true
-    message: "Please read our rules at /rules"
-    interval: 900
+  # Priority order for entity names
+  # Options: "nametag" or "custom-type"
+  priority: "nametag"
+  
+  # Custom entity type names (overrides default translation)
+  custom-type-names:
+    ZOMBIE: "Undead"
+    SKELETON: "Bone Warrior"
 ```
 
-## 💭 Chat Bubbles
+## 🔍 Indirect Death Tracking
 
-### How do I enable chat bubbles?
+The system can track when a player causes another player's death indirectly (e.g., knocking them off a cliff, into lava, etc.).
+
+### Configuration
 ```yaml
-chat-bubbles:
+indirect-deaths:
+  # Enable or disable indirect death tracking
   enabled: true
-  duration: 5      # Show for 5 seconds
-  height: 2.5      # 2.5 blocks above player
-  background-color: "#00000000"  # Supports #RRGGBB and #RRGGBBAA
+  
+  # Time window (in seconds) to attribute environmental deaths to a damager
+  # Valid range: 5-60 seconds
+  tracking-window: 10
+  
+  # Minimum damage required to trigger tracking (in hearts)
+  # Valid range: 0.5-20.0 hearts
+  minimum-damage: 1.0
+  
+  # Track specific damage types
+  track-melee: true
+  track-projectile: true
+  track-explosion: true
+  
+  # Environmental death causes eligible for indirect attribution
+  track-causes:
+    - FALL
+    - VOID
+    - LAVA
+    - DROWNING
+    - FIRE
+    - FIRE_TICK
+    - SUFFOCATION
+    - CONTACT
 ```
 
-Transparent bubble backgrounds are supported with ARGB colors. For transparent backgrounds, Only for 1.19.4+ and newer.
+### How It Works
 
-### Do chat bubbles require client mods?
-No, chat bubbles work with vanilla Minecraft clients. However, ProtocolLib may be required for advanced features.
+1. **Damage Tracking**: When a player takes damage from another player, the system tracks this interaction
+2. **Time Window**: If the damaged player dies within the tracking window from an eligible cause, the death is attributed to the damager
+3. **Message Selection**: The system uses special indirect death message variants based on the damage type
 
-## 🎭 Roleplay Commands
+### Example Scenarios
 
-### How do I use /me and /roll?
-- `/me waves hello` → `*PlayerName waves hello`
-- `/roll 20` → `*PlayerName rolled a 15` (random 1-20)
+- **Knocked into Lava**: Player A hits Player B, who falls into lava and dies → "Player B was blown into lava by Player A"
+- **Pushed off Cliff**: Player A pushes Player B off a cliff → "Player B was knocked off a cliff by Player A"
+- **Shot into Void**: Player A shoots Player B into the void → "Player B was shot into the void by Player A"
 
-### Can I customize the roleplay formats?
-Yes, in your config.yml:
+## 🎨 Available Placeholders
+
+### PlaceholderAPI Placeholders
+- `%player_name%` - The player's name
+- `%luckperms_prefix%` - Player's LuckPerms prefix
+- `%luckperms_suffix%` - Player's LuckPerms suffix
+- Any other PlaceholderAPI placeholder
+
+### Death-Specific Placeholders
+- `{death_cause}` - The cause of death (e.g., FALL, FIRE)
+- `{killer_name}` - Name of the killer (if applicable)
+- `{killer_type}` - Type of killer (PLAYER, ZOMBIE, etc.)
+- `{world}` - World where death occurred
+- `{x}`, `{y}`, `{z}` - Death coordinates
+
+### Configurable Placeholder Values
 ```yaml
-roleplay-commands:
-  me:
-    enabled: true
-    format: "&7*%player_name%: {message}"
-  roll:
-    enabled: true
-    format: "&7*%player_name% rolled a {number}"
+placeholders:
+  # Text to show when a value is unknown
+  unknown: 'Unknown'
+  
+  # Text to show when there is no value (e.g., no killer)
+  none: 'None'
+  
+  # Text to show for unknown entities
+  unknown-entity: 'Something'
+  
+  # Text to show for unknown players
+  unknown-player: 'Someone'
 ```
 
-## 🔗 Discord Integration
+## 🎨 Color Codes
 
-### How do I set up DiscordSRV integration?
-1. Install DiscordSRV
-2. Configure your Discord bot in DiscordSRV config
-3. Set up channel linking
-4. nonchat will automatically integrate
+### Legacy Colors
+Use `&` followed by color code:
+- `&c` - Red
+- `&a` - Green
+- `&b` - Aqua
+- `&e` - Yellow
+- `&f` - White
+- `&7` - Gray
 
-### Why aren't Discord messages showing in Minecraft?
-Check:
-- DiscordSRV is properly configured
-- Bot has correct permissions in Discord
-- Channel linking is set up correctly
-- No errors in console
+### HEX Colors
+Use `&#RRGGBB` format:
+- `&#FF0000` - Red
+- `&#00FF00` - Green
+- `&#0000FF` - Blue
+- `&#FFFF00` - Yellow
 
-## 🔐 Permissions
+## 📋 Death Causes
 
-### What are the basic permissions?
-Key permissions include:
-- `nonchat.message` - Send private messages
-- `nonchat.reply` - Reply to messages
-- `nonchat.broadcast` - Send broadcasts
-- `nonchat.spy` - Use spy mode
-- `nonchat.ignore` - Ignore players
-- `nonchat.me` - Use /me command
-- `nonchat.roll` - Use /roll command
-- `nonchat.channel` - Use channel commands
+The system supports all Minecraft death causes. Here are some examples:
 
-### How do I set up staff permissions?
+### Environmental Deaths
+- `FALL` - Fall damage
+- `LAVA` - Lava damage
+- `DROWNING` - Drowning
+- `FIRE` - Fire damage
+- `FIRE_TICK` - Burning over time
+- `VOID` - Falling into the void
+- `SUFFOCATION` - Suffocating in blocks
+- `STARVATION` - Starvation
+- `FREEZE` - Freezing in powder snow
+
+### Combat Deaths
+- `ENTITY_ATTACK` - Direct melee attack
+- `ENTITY_SWEEP_ATTACK` - Sweep attack
+- `PROJECTILE` - Projectile damage (arrows, etc.)
+- `ENTITY_EXPLOSION` - Entity explosion (creeper, etc.)
+- `BLOCK_EXPLOSION` - Block explosion (tnt, etc.)
+- `SONIC_BOOM` - Warden sonic boom
+
+### Special Deaths
+- `POISON` - Poison damage
+- `MAGIC` - Magic damage
+- `WITHER` - Wither effect
+- `LIGHTNING` - Lightning strike
+- `SUICIDE` - /kill command
+- `CUSTOM` - Plugin-defined deaths
+
+## 📝 Message Configuration
+
+### Basic Message Structure
 ```yaml
-groups:
-  staff:
-    permissions:
-      - nonchat.*
-      - nonchat.chat.staff
+messages:
+  FALL:
+    enabled: true
+    variants:
+      - "%luckperms_prefix% &f%player_name%&r &7fell from a high place"
+      - "&c☠ &f%player_name% &7hit the ground too hard"
+      - "&c☠ &f%player_name% &7learned that gravity exists"
 ```
+
+### Indirect Death Messages
+```yaml
+FALL:
+  enabled: true
+  variants:
+    - "%luckperms_prefix% &f%player_name%&r &7fell from a high place"
+  indirect-variants:
+    melee:
+      - "&c⚔ &f%player_name% &7was knocked off a cliff by {killer_name}"
+      - "&c⚔ {killer_name} &7sent &f%player_name% &7flying to their death"
+    projectile:
+      - "&c🏹 &f%player_name% &7was shot off a cliff by {killer_name}"
+      - "&c🏹 {killer_name}&7's arrow sent &f%player_name% &7falling to their death"
+    explosion:
+      - "&c💥 &f%player_name% &7was blown off a cliff by {killer_name}"
+      - "&c💥 {killer_name}&7's explosion sent &f%player_name% &7flying"
+    generic:
+      - "&c☠ &f%player_name% &7fell to their death because of {killer_name}"
+      - "&c☠ {killer_name} &7caused &f%player_name% &7to fall"
+```
+
+### Indirect Variant Types
+
+1. **melee** - For melee attacks that cause indirect deaths
+2. **projectile** - For projectile attacks that cause indirect deaths
+3. **explosion** - For explosion damage that causes indirect deaths
+4. **generic** - For any other damage type that causes indirect deaths
+
+## 🔧 Advanced Configuration Examples
+
+### Themed Death Messages
+```yaml
+messages:
+  # Fantasy theme
+  ENTITY_ATTACK:
+    variants:
+      - "%luckperms_prefix% &f%player_name%&r &7was slain by {killer_name} in combat"
+      - "&c⚔ &f%player_name% &7fell to {killer_name}'s blade"
+      - "&c⚔ &f%player_name% &7was defeated by {killer_name}"
+  
+  # Sci-fi theme
+  PROJECTILE:
+    variants:
+      - "%luckperms_prefix% &f%player_name%&r &7was hit by {killer_name}'s projectile"
+      - "&c🏹 &f%player_name% &7couldn't dodge {killer_name}'s shot"
+      - "&c🏹 &f%player_name% &7was eliminated by {killer_name}"
+```
+
+### Server-Specific Messages
+```yaml
+messages:
+  # PvP server messages
+  ENTITY_ATTACK:
+    variants:
+      - "&c⚔ &f%player_name% &7was killed by &c{killer_name}"
+      - "&c⚔ &f%player_name% &7fell to &c{killer_name}&7's sword"
+      - "&c⚔ &f%player_name% &7was defeated by &c{killer_name}"
+  
+  # Survival server messages
+  STARVATION:
+    variants:
+      - "&e🍖 &f%player_name% &7starved to death"
+      - "&e🍖 &f%player_name% &7forgot to hunt for food"
+      - "&e🍖 &f%player_name% &7died of hunger"
+```
+
+### Coordinate Tracking
+```yaml
+settings:
+  show-coordinates: true
+
+# This will append coordinates to death messages:
+# "PlayerName fell from a high place at coordinates: x:123 y:64 z:456"
+```
+
+## 🎯 Best Practices
+
+### Message Variety
+- Create multiple variants for each death cause to avoid repetition
+- Use different tones (serious, humorous, thematic) for variety
+- Consider your server's theme when writing messages
+
+### Performance Considerations
+- Keep message variants reasonable in number (3-5 per cause is ideal)
+- Use simple placeholders to minimize processing overhead
+- Enable debug mode only when troubleshooting
+
+### Testing
+- Test death messages in different scenarios
+- Verify indirect death tracking works correctly
+- Check that all placeholders display properly
 
 ## 🐛 Troubleshooting
 
-### Chat messages aren't showing
-1. Check if the channel is enabled
-2. Verify you have receive permissions
-3. Ensure you're within the channel radius
-4. Check for message length restrictions
-5. Look for console errors
+### Common Issues
 
-### Commands aren't working
-1. Verify you have the required permissions
-2. Check command syntax
-3. Look for conflicts with other plugins
-4. Check console for errors
+#### Messages Not Appearing
+1. Check that `settings.enabled: true`
+2. Verify the death cause is configured
+3. Ensure the message variants are enabled
 
-### Placeholders aren't working
-1. Ensure PlaceholderAPI is installed
-2. Check placeholder syntax
-3. Verify required expansions are installed
-4. Test with `/papi parse <placeholder>`
+#### Placeholders Not Working
+1. Check PlaceholderAPI is installed and working
+2. Verify LuckPerms is installed for prefix/suffix placeholders
+3. Test placeholders with `/papi parse %player_name%`
 
-### Performance issues
-1. Check server resources
-2. Reduce message logging
-3. Disable unused features
-4. Consider server optimization
+#### Indirect Deaths Not Tracking
+1. Check `indirect-deaths.enabled: true`
+2. Verify the death cause is in `track-causes`
+3. Ensure the damage type is enabled (melee, projectile, explosion)
+4. Check that `tracking-window` and `minimum-damage` settings are appropriate
 
-### Configuration not reloading
-1. Use `/nonchat reload` command
-2. Check file permissions
-3. Verify YAML syntax
-4. Look for console errors
+#### Configuration Errors
+1. Use a YAML validator to check syntax
+2. Ensure proper indentation (spaces, not tabs)
+3. Check for missing quotes or colons
 
-## 📚 Language & Localization
-
-### How do I change the plugin language?
-Edit the main config:
+### Debug Mode
+Enable debug mode to troubleshoot issues:
 ```yaml
-language: en  # Supported: en, ru
+settings:
+  debug: true
 ```
 
-### Can I add custom languages?
-Currently, only English (`en`), Russian (`ru`), and Spanish (`es`) are supported. You can edit the existing language files in `plugins/nonchat/langs/`.
+This will log detailed information about death message processing to the console.
 
-### How do I customize messages?
-Edit the appropriate language file:
-- `messages_en.yml` for English
-- `messages_ru.yml` for Russian
+## 📚 Related Documentation
 
-## 🔧 Advanced Configuration
+- [Configuration](Configuration) - Main configuration options
+- [Features](Features) - Overview of all plugin features
+- [Installation](Installation) - Setup instructions
 
-### How do I back up my configuration?
-Copy these files:
-- `plugins/nonchat/config.yml`
-- `plugins/nonchat/langs/messages_en.yml`
-- `plugins/nonchat/langs/messages_ru.yml`
+---
 
-### Can I use nonchat with other chat plugins?
-It's not recommended as it may cause conflicts. Disable other chat management plugins before using nonchat.
-
-### How do I migrate from another chat plugin?
-1. Back up your old configuration
-2. Install nonchat
-3. Recreate channels and formats in nonchat
-4. Test thoroughly before going live
-
-## 📞 Getting Help
-
-### Where can I get support?
-- **Discord**: [Join our Discord server](https://discord.gg/NAWsxe3J3R)
-- **GitHub Issues**: [Report bugs or request features](https://github.com/utophii/nonchat/issues)
-- **Wiki**: Check other documentation pages
-
-### How do I report a bug?
-1. Check if it's already reported
-2. Provide:
-   - Plugin version
-   - Server version
-   - Error messages
-   - Steps to reproduce
-   - Configuration files (if relevant)
-
-### How do I request a feature?
-1. Check if it's already requested
-2. Create a GitHub issue with:
-   - Feature description
-   - Use case
+<div align="center">
+  <img src="https://raw.githubusercontent.com/utophii/nonchat/main/assets/nonchat-logo.png" alt="nonchat Logo" width="100"/>
+  
+  Customize your server's death messages!
+</div>

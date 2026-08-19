@@ -33,9 +33,11 @@ format: "§7(§6G§7)§r %luckperms_prefix% §f%player_name%§r %luckperms_suffi
 ### Features
 - One-on-one private conversations
 - Message history with reply functionality
+- Reply targets updated for both players, so `/reply` always follows the active conversation
 - Spy mode for staff monitoring
-- Ignore system for blocking unwanted messages
-- Cross-server messaging support
+- Persistent ignore system for blocking unwanted messages
+- Optional world separation for private messages
+- `@mention` autocomplete inside `/msg` and `/reply`
 - Hover text on messages with click-to-reply
 - Enhanced message formatting for sender and receiver
 
@@ -68,13 +70,33 @@ private-chat:
   click-actions:
     enabled: true
     reply-command: "/msg {sender} "
+
+  # Restrict private messages to world groups
+  world-separation:
+    enabled: false
+    groups:
+      main:
+        - world
+        - world_nether
+        - world_the_end
 ```
+
+### World Separation
+When enabled, players can only message people inside their own world group.
+Tab-completion, `@mention` suggestions, and spy output follow the same rule
+(`nonchat.spy.all` bypasses it for spies). Targets outside the group are reported
+as "player not found" so their presence is not exposed.
+
+### Persistent Ignore Lists
+Ignore lists are stored by UUID in `plugins/nonchat/ignore.yml` and survive server
+restarts and player renames.
 
 ### Permissions
 - `nonchat.message` - Send private messages
 - `nonchat.reply` - Reply to messages
 - `nonchat.ignore` - Ignore players
 - `nonchat.spy` - Use spy mode
+- `nonchat.spy.all` - See all private messages regardless of world separation
 
 ## 🔔 Player Pings & Mentions
 
@@ -84,7 +106,16 @@ Players can mention each other in chat using `@username`. The mentioned player r
 - Sound notification (configurable sound, volume, and pitch)
 - Hover text showing who mentioned them
 - Optional coloring of @mentions in the sender's message
-- Autocomplete suggestions for visible online players while typing
+- Autocomplete suggestions for visible online players while typing (chat, `/msg`, and `/reply`)
+
+### Mentions Without `@`
+Set `mentions.allow-without-at: true` to also trigger a mention when a player's
+bare name is typed in chat:
+
+```yaml
+mentions:
+  allow-without-at: false
+```
 
 ### Configuration
 ```yaml
@@ -101,6 +132,9 @@ mention-sounds:
 mention-colors:
   enabled: true
   color: "&#FFAFFB"
+
+mentions:
+  allow-without-at: false
 ```
 
 ## 💭 Chat Bubbles
@@ -162,9 +196,13 @@ Blocks inappropriate words and phrases:
 
 ```yaml
 banned-words:
-  - "spam"
-  - "badword"
-  - "anotherbadword"
+  enabled: true
+  words:
+    - "spam"
+    - "badword"
+    - "anotherbadword"
+  patterns:
+    - '.*\btest\b.*'
 ```
 
 ### Caps Filter
@@ -269,12 +307,44 @@ channels:
     display-name: "Staff"
     format: "§7(§bSC§7)§r %luckperms_prefix% §f%player_name%§r %luckperms_suffix%§7: §f{message}"
     radius: -1
-    character: '*'
+    character: '!staff'
     send-permission: "nonchat.chat.staff"
     receive-permission: "nonchat.chat.staff"
+    switch-message: ""
 ```
 
-**Usage:** `*This is a staff message`
+**Usage:** `!staff This is a staff message`
+
+## 🌍 Multi-World Channels
+
+### Features
+- One channel can span several worlds
+- Optional per-world radius
+- Worlds can be declared through `radius` (list/map) or a separate `worlds` key
+- World names are case-insensitive
+
+```yaml
+channels:
+  local:
+    radius:
+      world: 100        # 100 blocks in the overworld
+      world_nether: 50  # 50 blocks in the nether
+      lobby: -1         # whole world in the lobby
+```
+
+See [Chat Channels](Channels) for all radius forms.
+
+## 🔁 Channel Switch Messages
+
+Show a custom message when a player switches to a channel:
+
+```yaml
+channels:
+  staff:
+    switch-message: "&#FFAFFBYou are now talking in staff chat!"
+```
+
+Leave it empty to disable. Supports colors and PlaceholderAPI.
 
 ## 💡 Interactive Placeholders
 
@@ -293,7 +363,7 @@ Displays current connection latency with color coding:
 Shows the currently held item with detailed information:
 - Item name with rarity-based coloring
 - Hover text with enchantments and properties
-- Automatic detection of empty hands- [Developer API](API.md)
+- Automatic detection of empty hands
 
 **Example:** `Check out this [item]!` → `Check out this Diamond Sword!`
 
@@ -363,10 +433,12 @@ message-delivery:
 | Feature | Description | Status |
 |---------|-------------|--------|
 | **Multi-Channel System** | Support for multiple chat channels with different formats | ✅ |
+| **Multi-World Channels** | Per-world radii and shared cross-world channels | ✅ |
 | **Interactive Elements** | Dynamic placeholders and hover text | ✅ |
 | **Content Moderation** | Advanced filtering and anti-advertisement | ✅ |
 | **Roleplay Support** | /me and /roll commands for RP servers | ✅ |
 | **Staff Tools** | Spy mode, staff chat, and moderation features | ✅ |
+| **Persistent Ignore Lists** | Ignore data stored by UUID in `ignore.yml` | ✅ |
 | **Discord Integration** | Seamless chat synchronization | ✅ |
 | **Performance Optimized** | Built with efficiency in mind | ✅ |
 | **Folia Support** | Full support for Folia servers | ✅ |

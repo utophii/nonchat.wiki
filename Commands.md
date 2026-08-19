@@ -45,6 +45,8 @@ This page provides a comprehensive reference for all commands and permissions av
 ```
 - **Description:** Send a private message to another player
 - **Permission:** `nonchat.message`
+- **Tab-completion:** Online players in the first argument, `@mention` suggestions in the message body
+- **Notes:** With `private-chat.world-separation` enabled, only players in the same world group can be messaged
 - **Usage Examples:**
   ```bash
   /msg Steve Hello there!
@@ -56,8 +58,9 @@ This page provides a comprehensive reference for all commands and permissions av
 /reply <message>
 /r <message>
 ```
-- **Description:** Reply to the last private message received
+- **Description:** Reply to the last private message received or sent
 - **Permission:** `nonchat.reply`
+- **Tab-completion:** `@mention` suggestions while typing
 - **Usage Examples:**
   ```bash
   /r I'm doing great, thanks!
@@ -100,6 +103,7 @@ This page provides a comprehensive reference for all commands and permissions av
 ```
 - **Description:** Ignore or unignore a player (toggle)
 - **Permission:** `nonchat.ignore`
+- **Storage:** Ignore lists are saved by UUID in `plugins/nonchat/ignore.yml` and survive restarts (since `1.6.3`)
 - **Usage Examples:**
   ```bash
   /ignore Steve      # Start ignoring Steve
@@ -112,6 +116,7 @@ This page provides a comprehensive reference for all commands and permissions av
 ```
 - **Description:** Toggle spy mode to view private messages
 - **Permission:** `nonchat.spy`
+- **Notes:** With `private-chat.world-separation` enabled, spies only see conversations in their own world group unless they have `nonchat.spy.all`
 - **Usage Examples:**
   ```bash
   /spy               # Toggle spy mode on/off
@@ -197,10 +202,12 @@ This page provides a comprehensive reference for all commands and permissions av
 ```
 - **Description:** Create a new channel
 - **Permission:** `nonchat.admin.channel.create`
+- **Options:** `format:` `prefix:`/`char:` `send:` `receive:` `radius:` `worlds:` `cooldown:` `min:` `max:` (see [Chat Channels](Channels))
 - **Usage Examples:**
   ```bash
-  /channel create vip "VIP Chat" format:§6[VIP] %player_name%: {message}
-  /channel create trade "Trade Chat" radius:50 char:'$'
+  /channel create vip "VIP Chat" format:§6[VIP] %player_name%: {message} send:nonchat.vip
+  /channel create trade "Trade Chat" radius:50 prefix:$
+  /channel create survival "Survival" worlds:world,world_nether radius:200
   ```
 
 #### Channel Edit
@@ -209,10 +216,12 @@ This page provides a comprehensive reference for all commands and permissions av
 ```
 - **Description:** Edit an existing channel
 - **Permission:** `nonchat.admin.channel.edit`
+- **Options:** same as `create`, plus `display:` and `enabled:`
 - **Usage Examples:**
   ```bash
   /channel edit global format:§b[Global] %player_name%: {message}
   /channel edit local radius:200
+  /channel edit trade enabled:false
   ```
 
 #### Channel Delete
@@ -250,13 +259,16 @@ nonchat.*:
     - nonchat.message
     - nonchat.reply
     - nonchat.broadcast
+    - nonchat.server
     - nonchat.reload
     - nonchat.help
     - nonchat.clear
     - nonchat.ignore
+    - nonchat.sc
     - nonchat.spy
+    - nonchat.spy.all
     - nonchat.antiblockedwords
-    - nonchat.bubblechat
+    - nonchat.chatbubbles
     - nonchat.me
     - nonchat.roll
     - nonchat.channel
@@ -292,7 +304,7 @@ nonchat.help:
 
 nonchat.clear:
   description: Allows /clear command
-  default: false
+  default: op
 
 nonchat.ignore:
   description: Allows /ignore command
@@ -300,6 +312,10 @@ nonchat.ignore:
 
 nonchat.spy:
   description: Allows /spy command
+  default: op
+
+nonchat.spy.all:
+  description: Receive all messages from all channels regardless of settings
   default: op
 ```
 
@@ -352,11 +368,15 @@ nonchat.antiblockedwords:
 nonchat.ad.bypass:
   description: Bypass anti-advertisement filters
   default: op
+
+nonchat.spam.bypass:
+  description: Bypass anti-spam detection
+  default: op
 ```
 
 #### Feature Permissions
 ```yaml
-nonchat.bubblechat:
+nonchat.chatbubbles:
   description: Allows to use bubble chat
   default: true
 
@@ -369,6 +389,10 @@ nonchat.color:
 ```yaml
 nonchat.ad.notify:
   description: Notify players about advertisements
+  default: op
+
+nonchat.spam.notify:
+  description: Notify players about spam detection
   default: op
 ```
 
@@ -401,7 +425,7 @@ groups:
       - nonchat.me
       - nonchat.roll
       - nonchat.channel
-      - nonchat.bubblechat
+      - nonchat.chatbubbles
 ```
 
 ### VIP Player Group
@@ -416,7 +440,7 @@ groups:
       - nonchat.me
       - nonchat.roll
       - nonchat.channel
-      - nonchat.bubblechat
+      - nonchat.chatbubbles
       - nonchat.color
       - nonchat.chat.vip
       - nonchat.bypass.cooldown

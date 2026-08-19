@@ -41,10 +41,10 @@ nonchat is designed to work seamlessly with other popular Minecraft plugins. Thi
    ```
 
 **nonchat Expansion Placeholders:**
-- `%nonchat_spy_enabled%` - Shows if spy mode is enabled
+- `%nonchat_spy_enabled%` - Shows if spy mode is enabled for the player
 - `%nonchat_bubble_enabled%` - Shows if chat bubbles are enabled
-- `%nonchat_caps_filter_enabled%` - Shows if caps filter is enabled
-- `%nonchat_ignored%` - Shows if player is ignoring someone
+- `%nonchat_caps_filter_enabled%` - Shows if the caps filter is enabled
+- `%nonchat_current_channel%` - The player's current chat channel
 
 ### Optional Dependencies
 
@@ -67,13 +67,20 @@ nonchat is designed to work seamlessly with other popular Minecraft plugins. Thi
 ```yaml
 # In DiscordSRV config.yml
 BotToken: "token"
-Channels: {"global": "id"}
+Channels: {"global": "id", "staff": "id"}
 ```
 
 **Message Flow:**
-- Minecraft → Discord: Chat messages appear in Discord
+- Minecraft → Discord: chat messages appear in Discord
 - Discord → Minecraft: Discord messages appear in Minecraft chat
 - Formats are automatically converted between platforms
+
+**Channel Routing:**
+nonchat resolves which channel a message belongs to before DiscordSRV processes it:
+- Trigger characters (e.g. `!message`) are stripped before the message is forwarded
+- The message is forwarded to the DiscordSRV channel whose name matches the nonchat channel ID
+- Messages the player is not allowed to send (disabled channel, missing `send-permission`, empty message) are cancelled
+- Name your DiscordSRV channels after your nonchat channel IDs (`global`, `local`, `staff`, ...) to link them
 
 #### Vault
 **Purpose:** Economy and permission framework
@@ -142,7 +149,7 @@ groups:
       - nonchat.me
       - nonchat.roll
       - nonchat.channel
-      - nonchat.bubblechat
+      - nonchat.chatbubbles
       - nonchat.color
       - nonchat.chat.vip
     meta:

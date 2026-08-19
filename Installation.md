@@ -5,7 +5,7 @@ This guide will help you install and configure nonchat on your Minecraft server.
 ## 📥 Requirements
 
 ### Server Requirements
-- **Minecraft Version:** 1.16 - 26.1
+- **Minecraft Version:** 1.16.5 - 26.2
 - **Java Version:** 21
 - **Server Software:** Bukkit, Spigot, Paper, Purpur
 
@@ -20,7 +20,7 @@ This guide will help you install and configure nonchat on your Minecraft server.
 ## 🚀 Installation Steps
 
 ### Step 1: Download the Plugin
-1. Download the latest version (`1.6.0`) of nonchat from [Modrinth](https://modrinth.com/plugin/nonchat)
+1. Download the latest version of nonchat from [Modrinth](https://modrinth.com/plugin/nonchat)
 2. Make sure you have all required dependencies installed
 
 ### Step 2: Install Dependencies
@@ -33,7 +33,11 @@ Place the following plugins in your `plugins` folder:
 
 ### Step 3: Start the Server
 1. Start or restart your Minecraft server
-2. The plugin will automatically generate configuration files in `plugins/nonchat/`
+2. The plugin will automatically generate its files in `plugins/nonchat/`:
+   - `config.yml` - main configuration
+   - `deaths.yml` - custom death messages
+   - `ignore.yml` - persistent ignore lists (created on first use)
+   - `langs/messages_en.yml`, `messages_ru.yml`, `messages_es.yml` - language files
 
 ### Step 4: Basic Configuration
 Edit the main configuration file at `plugins/nonchat/config.yml`:
@@ -63,13 +67,15 @@ channels:
     format: "§7(§6G§7)§r %luckperms_prefix% §f%player_name%§r %luckperms_suffix%§7: §f{message}"
     radius: -1  # -1 = global chat, "world" = same world only
     character: '!'
+    switch-message: ""  # Optional message shown when switching to this channel
   
   local:
     enabled: true
     display-name: "Local"
     format: "§7(§6L§7)§r %luckperms_prefix% §f%player_name%§r %luckperms_suffix%§7: §f{message}"
-    radius: 100  # 100 block radius
+    radius: 100  # 100 block radius, or a per-world map (see Channels page)
     character: ''
+    switch-message: ""
 ```
 
 ### 2. Set Up Permissions
@@ -83,7 +89,6 @@ group:
       - nonchat.message
       - nonchat.reply
       - nonchat.help
-      - nonchat.version
       - nonchat.ignore
       - nonchat.me
       - nonchat.roll
@@ -129,10 +134,10 @@ Edit the language files in `plugins/nonchat/langs/`:
 
 ### PlaceholderAPI Expansion
 The plugin includes a PlaceholderAPI expansion with these placeholders:
-- `%nonchat_spy_enabled%` - Shows if spy mode is enabled
+- `%nonchat_spy_enabled%` - Shows if spy mode is enabled for the player
 - `%nonchat_bubble_enabled%` - Shows if chat bubbles are enabled
-- `%nonchat_caps_filter_enabled%` - Shows if caps filter is enabled
-- `%nonchat_ignored%` - Shows if player is ignoring someone
+- `%nonchat_caps_filter_enabled%` - Shows if the caps filter is enabled
+- `%nonchat_current_channel%` - The player's current chat channel
 
 ## 🧪 Testing the Installation
 
@@ -155,8 +160,22 @@ The plugin includes a PlaceholderAPI expansion with these placeholders:
 
 ### Test Mentions
 1. Start typing `@` in chat and confirm online player names appear in autocomplete
-2. Send a message with `@PlayerName`
-3. Confirm the target receives the configured mention notification and sound
+2. Do the same inside `/msg <player> @...` and `/reply @...`
+3. Send a message with `@PlayerName`
+4. Confirm the target receives the configured mention notification and sound
+
+### Optional: Restrict Private Messages by World
+```yaml
+private-chat:
+  world-separation:
+    enabled: true
+    groups:
+      main:
+        - world
+        - world_nether
+        - world_the_end
+```
+Players can then only message people inside the same world group.
 
 ## 🚨 Troubleshooting
 
@@ -184,7 +203,7 @@ The plugin includes a PlaceholderAPI expansion with these placeholders:
 
 ### Getting Help
 If you encounter issues:
-1. Check the [Troubleshooting](Troubleshooting.md) page
+1. Check the [Troubleshooting](Troubleshooting) page
 2. Visit our [Discord Community](https://discord.gg/NAWsxe3J3R)
 3. Create an issue on [GitHub](https://github.com/utophii/nonchat/issues)
 
