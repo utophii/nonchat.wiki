@@ -2,6 +2,8 @@
 
 Welcome to the official documentation for **nonchat** - the most elegant chat solution for your Minecraft server!
 
+Documentation updated for **nonchat 1.6.5**. The current source targets Minecraft **1.21.6–26.3** on Paper-compatible servers. See [Installation](Installation) for Java requirements and dependencies.
+
 ## 📋 Table of Contents
 
 - [Plugin Overview](Home)
@@ -12,14 +14,15 @@ Welcome to the official documentation for **nonchat** - the most elegant chat so
 - [Chat Channels](Channels)
 - [Interactive Placeholders](Placeholders)
 - [Plugin Integration](Integration)
+- [Developer API](API)
 - [Custom Death Messages](DeathMessages)
 - [Frequently Asked Questions](FAQ)
 - [Troubleshooting](Troubleshooting)
 
 ## 🚀 Quick Start
 
-1. Download the latest version (`1.6.4`) from [Modrinth](https://modrinth.com/plugin/nonchat)
-2. Place the `.jar` file in your server's `plugins` folder
+1. Download the latest compatible release from [Modrinth](https://modrinth.com/plugin/nonchat)
+2. Install the required **PlaceholderAPI** plugin, then place the nonchat `.jar` file in your server's `plugins` folder
 3. Start/restart your server
 4. Configure the plugin in `plugins/nonchat/config.yml`
 
@@ -48,6 +51,7 @@ nonchat is a powerful and feature-rich chat management plugin for Minecraft that
 - 🔗 DiscordSRV integration for seamless chat synchronization
 - 🎯 Intelligent anti-spam system (repetitive, similar, and flood detection)
 - 🎵 Custom join/quit sounds and messages
+- 🧩 Developer API for channel filters/processors, private-message events, and broadcast events (see [API limitations](API))
 
 ---
 

@@ -280,6 +280,7 @@ nonchat.*:
     - nonchat.color
     - nonchat.ad.bypass
     - nonchat.ad.notify
+    - nonchat.wordblocker.notify
 ```
 
 ### Basic Permissions
@@ -374,6 +375,10 @@ nonchat.spam.bypass:
   default: op
 ```
 
+The chat pipeline also checks `nonchat.caps.bypass`. This node is not declared in the `plugin.yml` permission defaults or the `nonchat.*` children; grant it explicitly if needed.
+
+The listed group examples below are conceptual permission assignments, not a LuckPerms configuration file to paste. Use your permission manager's commands/editor.
+
 #### Feature Permissions
 ```yaml
 nonchat.chatbubbles:
@@ -387,6 +392,10 @@ nonchat.color:
 
 #### Notification Permissions
 ```yaml
+nonchat.wordblocker.notify:
+  description: Receive banned-word detection notifications
+  default: op
+
 nonchat.ad.notify:
   description: Notify players about advertisements
   default: op

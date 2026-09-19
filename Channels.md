@@ -1,5 +1,7 @@
 # Chat Channels
 
+Developers: see [Developer API](API) for channel lookup, access checks, message filters/processors, and the channel-event limitation.
+
 The channel system is one of the most powerful features of nonchat, allowing you to create multiple chat channels with different formats, permissions, and behaviors.
 
 ## 📡 Channel Overview

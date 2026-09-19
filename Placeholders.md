@@ -223,7 +223,11 @@ interactive-placeholders:
 ```
 
 ### Permission Requirements
-Interactive placeholders are available to all players by default. No special permissions are required to use them.
+Access depends on each placeholder's `permission` setting. Null/empty means no permission is required; a configured node must be granted. A disabled, unknown, or unauthorized placeholder remains literal text.
+
+### Java-backed placeholders
+
+See [Developer API](API) for `InteractivePlaceholder`, core-manager registration, bare activation keys, and reload cleanup. The standalone API defines the interface but does not expose a placeholder registration facade.
 
 ## 🎮 Usage Examples
 
@@ -299,9 +303,9 @@ Hey everyone! My [ping] is pretty good today. Check out my new [item]!
 ### Compatibility
 
 #### Minecraft Versions
-- **Supported:** 1.16.5 - 26.2
+- **Supported by current source:** Minecraft 1.21.6–26.3; see [Installation](Installation) for release and Java requirements
 - **Client Requirements:** Vanilla client (no mods needed)
-- **Server Requirements:** Spigot/Paper/Purpur/Folia
+- **Server Requirements:** Paper or a compatible fork (for example Purpur). Folia support is not declared.
 
 #### Plugin Compatibility
 - **PlaceholderAPI:** Works alongside regular placeholders

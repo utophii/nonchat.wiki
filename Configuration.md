@@ -417,9 +417,14 @@ hover-text:
     - "&#FFAFFB► Ping: &#FFFFFF%player_ping%ms"
     - "§7"
     - "§8Click to send a private message"
+  click-command: "/m %player_name% "
 ```
 
+`hover-text.click-command` is a suggested command, not an automatically executed command. PlaceholderAPI resolves the template for the player whose name was clicked. Keep the trailing space when preparing a private message; set `click-command: ""` to disable clicking. The hover feature must be enabled and have non-empty hover text.
+
 ## 🛡️ Content Filtering Configuration
+
+> **Limitation:** the normal private-message delivery path does not call the built-in filter helper. Do not assume these channel filters also protect `/msg` and `/reply`. Developers can moderate PMs with [`NonchatPrivateMessageEvent`](API).
 
 ### Word Filter
 
@@ -439,6 +444,12 @@ banned-words:
   patterns:
     - '.*\btest\b.*'      # any message containing the word "test"
     - '.*\d{4,}.*'        # 4 or more consecutive digits
+
+  message: "&#ff0000You are not allowed to use this word!"
+  console-notify: true
+  actions:
+    - block
+    - notify-staff
 ```
 
 | Option | Type | Description |
@@ -446,8 +457,13 @@ banned-words:
 | `enabled` | boolean | Enable the word filter |
 | `words` | array | Plain words that are blocked (case-insensitive) |
 | `patterns` | array | Regex patterns that block a message when matched |
+| `message` | string | Player warning; supports PlaceholderAPI and `%message%`; empty disables the warning |
+| `console-notify` | boolean | Include console in `notify-staff` notifications |
+| `actions` | array | `block`, `notify-staff`, or console commands with PlaceholderAPI placeholders |
 
-Players with `nonchat.antiblockedwords` bypass this filter.
+Players with `nonchat.antiblockedwords` bypass this filter. Staff notifications use `nonchat.wordblocker.notify` (operators also receive them) and the language-file key `banned-words-detected`, with `{player}` and `{message}`.
+
+Detected banned word is blocked even if `block` is omitted from `actions`; removing that action does not create a warn-only mode. `words` uses case-insensitive substring matching, not whole-word matching.
 
 ### Caps Filter
 
@@ -468,6 +484,7 @@ anti-ad:
     - "discord.gg/NAWsxe3J3R"
     - "yourserver.com"
   staff-notify: true                # Notify staff about ads
+  notify-message: '&#FFAFFB[nonchat] &f%player_name% posted advertisement: &#ff0000{message}'
   punish-command: "ban %player_name% advertising"  # Auto-punishment command
 ```
 
@@ -476,9 +493,10 @@ anti-ad:
 | Option | Type | Description |
 |--------|------|-------------|
 | `enabled` | boolean | Enable anti-advertisement system |
-| `sensitivity` | number | Detection sensitivity (0.0 = strict, 1.0 = lenient) |
+| `sensitivity` | number | Detection sensitivity (0.0–1.0; values above 0.5 enable additional checks) |
 | `whitelisted-urls` | array | List of allowed URLs/invite codes |
-| `staff-notify` | boolean | Notify staff with `nonchat.ad.notify` permission |
+| `staff-notify` | boolean | Notify staff with `nonchat.ad.notify` permission and console |
+| `notify-message` | string | Staff/console template; supports PlaceholderAPI and `{message}` for flagged text |
 | `punish-command` | string | Command to execute when ad is detected |
 
 ### Anti-Spam System

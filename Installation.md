@@ -5,15 +5,15 @@ This guide will help you install and configure nonchat on your Minecraft server.
 ## 📥 Requirements
 
 ### Server Requirements
-- **Minecraft Version:** 1.16.5 - 26.2
-- **Java Version:** 21
-- **Server Software:** Bukkit, Spigot, Paper, Purpur
+- **Minecraft Version:** 1.21.6–26.3
+- **Java Version:** Java 21 for Paper 1.21.x; Java 25 for Paper 26.1+. Follow the [Paper Java requirements](https://docs.papermc.io/paper/getting-started/#requirements).
+- **Server Software:** Paper or a compatible Paper fork such as Purpur. The implementation uses Paper APIs; do not treat plain Bukkit/Spigot as supported.
 
 ### Required Dependencies
-- **[LuckPerms](https://luckperms.net/)** - For permission management and prefixes/suffixes
 - **[PlaceholderAPI](https://placeholderapi.com/)** - For placeholder support
 
 ### Optional Dependencies
+- **[LuckPerms](https://luckperms.net/)** - Rank prefixes/suffixes and permission administration; no longer a hard dependency
 - **[DiscordSRV](https://discordsrv.com/)** - For Discord integration
 - **[Vault](https://www.spigotmc.org/resources/vault.34315/)** - For economy integration
 
@@ -25,7 +25,7 @@ This guide will help you install and configure nonchat on your Minecraft server.
 
 ### Step 2: Install Dependencies
 Place the following plugins in your `plugins` folder:
-- `LuckPerms.jar`
+- `LuckPerms.jar` (optional)
 - `PlaceholderAPI.jar`
 - `DiscordSRV.jar` (optional)
 - `Vault.jar` (optional)
@@ -79,45 +79,17 @@ channels:
 ```
 
 ### 2. Set Up Permissions
-Add the following permissions to your groups in LuckPerms:
+nonchat checks Bukkit permission nodes. If you use LuckPerms, assign permissions with its commands, for example:
 
-```yaml
-# Default player permissions
-group:
-  default:
-    permissions:
-      - nonchat.message
-      - nonchat.reply
-      - nonchat.help
-      - nonchat.ignore
-      - nonchat.me
-      - nonchat.roll
-      - nonchat.channel
-      - nonchat.chatbubbles
-
-# Staff permissions
-group:
-  staff:
-    permissions:
-      - nonchat.spy
-      - nonchat.spy.all
-      - nonchat.broadcast
-      - nonchat.clear
-      - nonchat.reload
-      - nonchat.antiblockedwords
-      - nonchat.color
-      - nonchat.bypass.cooldown
-      - nonchat.ad.bypass
-      - nonchat.ad.notify
-      - nonchat.spam.bypass
-      - nonchat.spam.notify
-      - nonchat.admin.channel.create
-      - nonchat.admin.channel.edit
-      - nonchat.admin.channel.delete
-      - nonchat.admin.channel.default
-      
-      # Gives access to all permissions - nonchat.*
+```text
+/lp group default permission set nonchat.message true
+/lp group default permission set nonchat.channel true
+/lp group staff permission set nonchat.spy true
+/lp group staff permission set nonchat.reload true
+/lp group staff permission set nonchat.wordblocker.notify true
 ```
+
+Replace `staff` with an existing group. See [Commands & Permissions](Commands) for the full reference. LuckPerms is optional; do not paste conceptual group/permission examples into nonchat's `config.yml`.
 
 ### 3. Configure Language Files
 Edit the language files in `plugins/nonchat/langs/`:
@@ -162,7 +134,7 @@ The plugin includes a PlaceholderAPI expansion with these placeholders:
 1. Start typing `@` in chat and confirm online player names appear in autocomplete
 2. Do the same inside `/msg <player> @...` and `/reply @...`
 3. Send a message with `@PlayerName`
-4. Confirm the target receives the configured mention notification and sound
+4. Confirm an eligible target within the channel's range receives the configured mention notification and sound
 
 ### Optional: Restrict Private Messages by World
 ```yaml
@@ -187,7 +159,7 @@ Players can then only message people inside the same world group.
 - Check server console for error messages
 
 **Chat format not working:**
-- Ensure LuckPerms is properly configured
+- If using LuckPerms placeholders, ensure LuckPerms is installed and configured; otherwise remove those placeholders
 - Check if PlaceholderAPI is installed
 - Verify your format includes `{message}` placeholder
 

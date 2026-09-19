@@ -1,5 +1,7 @@
 # Core Features
 
+For plugin developers, [Developer API](API) documents channel hooks, private-message events, and broadcast events.
+
 nonchat offers a comprehensive set of features to enhance your server's chat experience. This page covers all the major features and their capabilities.
 
 ## 🎨 Custom Chat Formats
@@ -30,9 +32,11 @@ format: "§7(§6G§7)§r %luckperms_prefix% §f%player_name%§r %luckperms_suffi
 
 ## 💬 Private Messaging System
 
+For custom PM moderation, see [Developer API](API). Normal delivery path does not invoke the built-in chat filter helper.
+
 ### Features
 - One-on-one private conversations
-- Message history with reply functionality
+- Last-conversation tracking for `/reply` (not a stored conversation history)
 - Reply targets updated for both players, so `/reply` always follows the active conversation
 - Spy mode for staff monitoring
 - Persistent ignore system for blocking unwanted messages
@@ -154,11 +158,12 @@ chat-bubbles:
   background-color: "#00000000"  # Supports #RRGGBB and #RRGGBBAA
 ```
 
-Transparent backgrounds are available through ARGB colors. For transparent chat bubbles, Only for 1.19.4+ and newer.
+Transparent backgrounds are available through the configured alpha channel on supported server versions.
 
 ### Requirements
-- PlaceholderAPI
-- LuckPerms
+- PlaceholderAPI (required plugin dependency)
+- A supported Paper-compatible server; see [Installation](Installation)
+- LuckPerms is optional and not a chat-bubble requirement
 
 ## 📢 Auto Broadcasting
 
@@ -441,7 +446,6 @@ message-delivery:
 | **Persistent Ignore Lists** | Ignore data stored by UUID in `ignore.yml` | ✅ |
 | **Discord Integration** | Seamless chat synchronization | ✅ |
 | **Performance Optimized** | Built with efficiency in mind | ✅ |
-| **Folia Support** | Full support for Folia servers | ✅ |
 
 ---
 

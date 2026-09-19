@@ -26,19 +26,19 @@ If you can't resolve your issue:
 ### Common Causes & Solutions
 
 #### Missing Dependencies
-**Error:** `Plugin nonchat requires LuckPerms but it was not found`
+**Symptom:** nonchat cannot load because PlaceholderAPI is missing or disabled.
 
 **Solution:**
-1. Install [LuckPerms](https://luckperms.net/)
-2. Install [PlaceholderAPI](https://placeholderapi.com/)
-3. Restart server
+1. Install [PlaceholderAPI](https://placeholderapi.com/) and confirm it enables successfully.
+2. Restart the server.
+3. LuckPerms is optional in 1.6.5. If an older JAR requires it, install it or update nonchat after checking compatibility.
 
 #### Wrong Minecraft Version
-**Error:** `Plugin nonchat is designed for Minecraft 1.16.5+ but this server is running 1.15.2`
+**Symptom:** the server version is outside the current adapter range, or startup reports missing Paper classes.
 
 **Solution:**
 1. Check your server version with `/version`
-2. Upgrade to Minecraft 1.16.5-26.2 (the minimum supported version is 1.16.5)
+2. Use a compatible Paper server for Minecraft 1.21.6–26.3 and verify the downloaded release supports your game version
 3. Or use a compatible nonchat version
 
 #### Java Version Issues
@@ -46,7 +46,7 @@ If you can't resolve your issue:
 
 **Solution:**
 1. Check Java version: `java -version`
-2. Ensure you're using Java 21
+2. Use Java 21 for Paper 1.21.x, or Java 25 for Paper 26.1+; see [Paper requirements](https://docs.papermc.io/paper/getting-started/#requirements)
 3. Update Java if necessary
 
 #### Corrupted Plugin File
@@ -56,6 +56,16 @@ If you can't resolve your issue:
 1. Re-download nonchat from [Modrinth](https://modrinth.com/plugin/nonchat)
 2. Delete the old file and replace with fresh download
 3. Restart server
+
+## 🧩 API Integration Issues
+
+- **Channel event never fires:** `NonchatChannelMessageEvent` is declared but not emitted by the chat pipeline. Use registered filters/processors.
+- **Hooks appear disconnected:** do not shade/relocate `nonchat-api`; declare `depend: [nonchat]` and register after nonchat enables.
+- **Duplicate processing:** retain hook instances, register only once, and unregister them on disable.
+- **Java placeholder disappears after reload:** the placeholder registry is rebuilt from configuration; explicitly restore your own registration.
+- **PM moderation does not run:** the normal `MessageManager` path does not invoke its built-in filters. Use `NonchatPrivateMessageEvent` for custom checks.
+
+See [Developer API](API) for examples, event timing, and lifecycle rules.
 
 ## 💬 Chat Not Working
 
