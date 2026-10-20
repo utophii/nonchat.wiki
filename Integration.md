@@ -1,10 +1,10 @@
 # Plugin Integration
 
-This page describes server-plugin integrations for nonchat **1.6.5**. For Java dependencies, channel hooks, and Bukkit events, see [Developer API](API).
+This page describes server-plugin integrations for nonchat **1.6.6**. For Java dependencies, channel hooks, and Bukkit events, see [Developer API](API).
 
 ## Dependencies at a glance
 
-The current [`plugin.yml`](https://github.com/utophii/nonchat/blob/0c377d2/plugin/src/main/resources/plugin.yml) declares:
+The current [`plugin.yml`](https://github.com/utophii/nonchat/blob/96f04c6/plugin/src/main/resources/plugin.yml) declares:
 
 | Plugin | Required? | Purpose |
 |---|---|---|
@@ -12,6 +12,7 @@ The current [`plugin.yml`](https://github.com/utophii/nonchat/blob/0c377d2/plugi
 | [LuckPerms](https://luckperms.net/) | No (`softdepend`) | Rank metadata and permission administration |
 | [DiscordSRV](https://discordsrv.com/) | No (`softdepend`) | Discord chat integration |
 | [Vault](https://www.spigotmc.org/resources/vault.34315/) | No (`softdepend`) | Economy-provider integration |
+| ChatColor (by BusyBee) | No (`softdepend`) | Player-selected chat colors in channel messages (since `1.6.6`) |
 
 nonchat loads at `POSTWORLD`. Install PlaceholderAPI before starting the server. LuckPerms is no longer a hard dependency; nonchat's command/channel permissions are still checked through Bukkit without it.
 
@@ -50,6 +51,8 @@ nonchat registers its own expansion when enabled:
 | Placeholder | Meaning |
 |---|---|
 | `%nonchat_spy_enabled%` | Whether this player has spy mode enabled |
+| `%nonchat_msg_enabled%` | Whether this player has private messages turned on (`/msgtoggle`) |
+| `%nonchat_ignored%` | Whether this player is ignoring anyone |
 | `%nonchat_bubble_enabled%` | Whether chat bubbles are enabled in configuration |
 | `%nonchat_caps_filter_enabled%` | Whether the caps filter is enabled in configuration |
 | `%nonchat_current_channel%` | Current channel rendered with the configured language template |
@@ -127,6 +130,26 @@ nonchat's outgoing routing integration resolves the nonchat channel, strips its 
 
 Do not assume every API cancellation or local-recipient restriction automatically governs every Discord bridge path. Test moderation, world/radius scope, and private staff channels end to end before enabling them in production.
 
+## ChatColor (optional)
+
+Since `1.6.6`, nonchat supports BusyBee's **ChatColor** plugin directly. When both are installed, the color or gradient a player picked in ChatColor (or ChatColor's default) is applied to the text of their channel messages, including staff chat.
+
+```yaml
+# nonchat config.yml
+integrations:
+  chatcolor:
+    enabled: true
+```
+
+- No `%chatcolor_message%` placeholder in your formats and no chat event priority changes are needed
+- Only the message text is colored, not the rest of the format (prefix, name)
+- ChatColor's own `settings.apply-to-message` option is respected: if it is `false`, nonchat doesn't apply the color either
+- `nonchat.color` still controls only formatting that players type by hand. A player without it can still use the color they picked in ChatColor
+- Private messages are not colored by ChatColor
+- After a change, `/nonchat reload` picks up the new setting. nonchat also reconnects when ChatColor is enabled again
+
+On startup the console shows `ChatColor integration enabled`. If another plugin named `ChatColor` is installed, nonchat prints a warning and uses normal chat colors.
+
 ## Hover text and click actions
 
 ```yaml
@@ -147,6 +170,8 @@ hover-text:
 - **Missing rank prefix:** check LuckPerms metadata and expansion availability; optional dependency does not mean placeholders work without it.
 - **Missing balance:** check Vault, the economy provider, and the Vault expansion.
 - **Discord routing is wrong:** mapping keys must match nonchat channel IDs, not display names; review DiscordSRV logs and permissions.
+- **Discord messages appear twice in game:** fixed in `1.6.6`; update nonchat. DiscordSRV now delivers Discord-to-Minecraft messages alone.
+- **ChatColor selection is not applied:** check `integrations.chatcolor.enabled`, ChatColor's `settings.apply-to-message`, and the startup log line `ChatColor integration enabled`.
 - **Java integration does not trigger:** see [API](API), especially the channel-event limitation and `provided`/`compileOnly` requirement.
 
 ## Related documentation

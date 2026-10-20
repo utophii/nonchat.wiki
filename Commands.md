@@ -67,6 +67,27 @@ This page provides a comprehensive reference for all commands and permissions av
   /reply See you later!
   ```
 
+### /msgtoggle - Turn Private Messages Off/On
+```bash
+/msgtoggle [player]
+/togglemsg [player]
+/pmtoggle [player]
+/togglepm [player]
+```
+- **Description:** Turn your own private messages off or on (toggle).
+- **Permission:** `nonchat.msgtoggle` (yourself), `nonchat.msgtoggle.others` (other players)
+- **Storage:** Saved by UUID in `plugins/nonchat/msgtoggle.yml` and survives restarts
+- **Notes:**
+  - Players with private messages off can neither receive nor send private messages, so nobody is left without a way to answer
+  - `nonchat.msgtoggle.bypass` lets staff message players who turned private messages off
+  - Toggling another player also notifies that player
+  - Returns "This command is disabled" when `private-chat.enabled` is `false`
+- **Usage Examples:**
+  ```bash
+  /msgtoggle         # Turn your private messages off/on
+  /msgtoggle Steve   # Toggle Steve's private messages (staff)
+  ```
+
 ## 📢 Broadcast Commands
 
 ### /broadcast - Server Announcement
@@ -258,6 +279,9 @@ nonchat.*:
   children:
     - nonchat.message
     - nonchat.reply
+    - nonchat.msgtoggle
+    - nonchat.msgtoggle.others
+    - nonchat.msgtoggle.bypass
     - nonchat.broadcast
     - nonchat.server
     - nonchat.reload
@@ -281,6 +305,7 @@ nonchat.*:
     - nonchat.ad.bypass
     - nonchat.ad.notify
     - nonchat.wordblocker.notify
+    - nonchat.caps.notify
 ```
 
 ### Basic Permissions
@@ -294,6 +319,18 @@ nonchat.message:
 nonchat.reply:
   description: Allows /reply command
   default: true
+
+nonchat.msgtoggle:
+  description: Allows turning your own private messages off and on with /msgtoggle
+  default: true
+
+nonchat.msgtoggle.others:
+  description: Allows /msgtoggle <player> for other players
+  default: op
+
+nonchat.msgtoggle.bypass:
+  description: Send private messages to players who turned them off
+  default: op
 
 nonchat.broadcast:
   description: Allows /broadcast command
@@ -403,7 +440,13 @@ nonchat.ad.notify:
 nonchat.spam.notify:
   description: Notify players about spam detection
   default: op
+
+nonchat.caps.notify:
+  description: Notify players about excessive capitalization
+  default: op
 ```
+
+Operators receive filter notifications even without these nodes. See [Configuration](Configuration) for `notify-staff` and `console-notify`.
 
 ### Channel-Specific Permissions
 
@@ -429,6 +472,7 @@ groups:
     permissions:
       - nonchat.message
       - nonchat.reply
+      - nonchat.msgtoggle
       - nonchat.help
       - nonchat.ignore
       - nonchat.me
@@ -444,6 +488,7 @@ groups:
     permissions:
       - nonchat.message
       - nonchat.reply
+      - nonchat.msgtoggle
       - nonchat.help
       - nonchat.ignore
       - nonchat.me
@@ -482,6 +527,7 @@ groups:
 ### Private Messaging
 - Use `/r` for quick replies
 - Use `/ignore` to block unwanted messages
+- Use `/msgtoggle` to stop all private messages for a while
 - Staff can use `/spy` to monitor private conversations
 
 ### Roleplaying

@@ -1,16 +1,16 @@
 # Frequently Asked Questions
 
-Answers for nonchat **1.6.5**. For errors and diagnostic steps, see [Troubleshooting](Troubleshooting).
+Answers for nonchat **1.6.6**. For errors and diagnostic steps, see [Troubleshooting](Troubleshooting).
 
 ## Which Minecraft versions and server software should I use?
 
-The current source targets **Minecraft 1.21.6–26.3** and uses Paper APIs. Use Paper or a compatible fork, such as Purpur, and check the selected release's game-version metadata. Older wiki references to 1.16.5 are not requirements for 1.6.5. Plain Bukkit/Spigot and Folia should not be assumed supported.
+The current source targets **Minecraft 1.21.6–26.3** and uses Paper APIs. Use Paper or a compatible fork, such as Purpur, and check the selected release's game-version metadata. Older wiki references to 1.16.5 are not requirements for 1.6.6. Plain Bukkit/Spigot and Folia should not be assumed supported.
 
 Use Java 21 for Paper 1.21.x and Java 25 for Paper 26.1+; see [Installation](Installation) and the [Paper requirements](https://docs.papermc.io/paper/getting-started/#requirements).
 
 ## Is LuckPerms required?
 
-No. In 1.6.5, **PlaceholderAPI is required**; LuckPerms, Vault, and DiscordSRV are optional. If you do not install LuckPerms, remove its placeholders from your chat/hover formats. Bukkit permission checks still apply.
+No. **PlaceholderAPI is required**; LuckPerms, Vault, DiscordSRV, and ChatColor are optional. If you do not install LuckPerms, remove its placeholders from your chat/hover formats. Bukkit permission checks still apply.
 
 ## How do I reload configuration?
 
@@ -40,9 +40,13 @@ Check channel radius, configured worlds, receive permissions, and ignore lists. 
 
 Yes. Configure `private-chat.world-separation` and its world groups. `/reply` rechecks the current world scope at delivery time. See [Configuration](Configuration).
 
-## Do channel filters also protect private messages?
+## Can players turn off private messages?
 
-**Do not rely on that in the current 1.6.5 source.** The normal private-message delivery method does not call its built-in filter helper. For custom moderation, developers can inspect/cancel `NonchatPrivateMessageEvent`. Test `/msg` and `/reply` separately; see [Developer API](API).
+Yes, since 1.6.6. A player runs `/msgtoggle` to turn their private messages off or on; the choice is saved in `msgtoggle.yml`. While off, they can neither receive nor send private messages. Staff can toggle others with `/msgtoggle <player>` (`nonchat.msgtoggle.others`) and message them anyway with `nonchat.msgtoggle.bypass`. To turn private messages off for the whole server, set `private-chat.enabled: false`. Show the state with `%nonchat_msg_enabled%`.
+
+## Do chat filters also protect private messages?
+
+Yes, since 1.6.6. Banned words, caps, anti-ad, and anti-spam check `/msg` and `/reply` from players with the same settings and bypass permissions as public chat. Messages sent from the console are not filtered. Developers can add their own moderation with `NonchatPrivateMessageEvent`; see [Developer API](API).
 
 ## How do I change what clicking a player's name does?
 
@@ -50,16 +54,19 @@ Set `hover-text.click-command`, for example `"/m %player_name% "`. It suggests a
 
 ## How do I configure banned-word and advertisement notifications?
 
-- Banned words: `banned-words.message`, `console-notify`, and `actions`; staff notification permission is `nonchat.wordblocker.notify`, and the language template is `banned-words-detected`.
-- Advertisement detection: `anti-ad.staff-notify` and `anti-ad.notify-message`; staff permission is `nonchat.ad.notify`.
+Since 1.6.6 every filter (`banned-words`, `caps-filter`, `anti-ad`, and each `anti-spam` detector) uses the same options: `message` (player warning), `notify-message` (staff/console text), `console-notify`, and `actions`. Add `notify-staff` to `actions` to notify staff with the filter's permission (`nonchat.wordblocker.notify`, `nonchat.caps.notify`, `nonchat.ad.notify`, `nonchat.spam.notify`); operators always receive notifications.
 
-In 1.6.5, removing `block` from banned-word actions does not make detection warn-only. See [Configuration](Configuration) for details.
+Removing `block` from `actions` makes the filter warn-only: the violation is reported, but the message is sent. Old `anti-ad.staff-notify` and `punish-command` settings are converted to `actions` automatically. See [Configuration](Configuration) for details.
+
+## How do I change the "you were mentioned" notification?
+
+Edit `mentions.mention-message` in `config.yml`. It can be a chat message, action bar, title, or boss bar, for example `"actionbar:&#84FFB8%player_name% mentioned you!"`. Set it to `""` to show nothing. Since 1.6.6, the `mentioned` key in the language files is no longer used. See [Configuration](Configuration).
 
 ## Is there an API for other plugins?
 
 Yes. The separate `nonchat-api` module exposes channel lookup, message filters/processors, and Bukkit events for private messages and broadcasts. Add it as `provided`/`compileOnly`, declare `depend: [nonchat]`, and register your hooks in `onEnable()`.
 
-The [Developer API](API) page includes Maven/Gradle setup, a complete example, method references, lifecycle rules, and limitations. In particular, `NonchatChannelMessageEvent` exists but is not emitted by the current 1.6.5 chat pipeline; use filters/processors for working channel hooks.
+The [Developer API](API) page includes Maven/Gradle setup, a complete example, method references, lifecycle rules, and limitations. In particular, `NonchatChannelMessageEvent` exists but is not emitted by the current 1.6.6 chat pipeline; use filters/processors for working channel hooks.
 
 ## Where are custom death messages configured?
 

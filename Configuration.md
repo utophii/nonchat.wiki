@@ -23,6 +23,14 @@ This page provides detailed documentation for all configuration options availabl
 - **Purpose:** Persistent ignore lists (since `1.6.3`), stored by UUID
 - **Note:** Managed by the plugin - do not edit while the server is running
 
+### Private Message Toggle Storage
+- **File:** `plugins/nonchat/msgtoggle.yml`
+- **Purpose:** Players who turned private messages off with `/msgtoggle` (since `1.6.6`), stored by UUID
+- **Note:** Managed by the plugin - do not edit while the server is running
+
+### Config Updates
+When the plugin updates, missing options are added to your `config.yml` (and `deaths.yml`) automatically, and your own values are kept. This includes custom auto-broadcasts. Before changing a file, the plugin saves a copy in `plugins/nonchat/backups/`. If a file has a YAML error, it is left untouched. Old filter settings are moved to the new format; see [Upgrading filter settings from 1.6.5](#upgrading-filter-settings-from-165).
+
 ## ⚙️ Main Configuration Options
 
 ### Basic Settings
@@ -40,6 +48,21 @@ update-checker: true
 # Default channel for new players
 default-channel: "local"
 ```
+
+### Optional Integrations
+
+```yaml
+integrations:
+  chatcolor:
+    # Apply the player's BusyBee ChatColor selection to channel message bodies
+    enabled: true
+```
+
+| Option | Type | Description | Default |
+|--------|------|-------------|---------|
+| `integrations.chatcolor.enabled` | boolean | Apply the player's current ChatColor selection (or ChatColor's default) to channel messages, including staff chat. Only works when ChatColor is installed | `true` |
+
+Added in `1.6.6`. No `%chatcolor_message%` placeholder or chat event priority changes are needed. ChatColor's own `settings.apply-to-message` option is also respected. `nonchat.color` still controls only formatting that players type by hand, not the ChatColor selection. See [Plugin Integration](Integration).
 
 ### Message Delivery Settings
 
@@ -108,7 +131,7 @@ interactive-placeholders:
 mention-sounds:
   # Enable/disable sound when player is mentioned
   enabled: true
-  # Sound to play when player is mentioned (Minecraft sound names)
+  # Sound to play when player is mentioned. Leave empty to disable
   sound: "entity.experience_orb.pickup"
   # Volume of the mention sound (0.0 to 1.0)
   volume: 1.0
@@ -126,15 +149,59 @@ mention-colors:
 
 ```yaml
 mentions:
+  # Master switch for the whole mention system
+  enabled: true
   # If true, typing an online player's name mentions them even without '@'
   allow-without-at: false
+  # Notification shown to the mentioned player, written as "<type>:<text>"
+  mention-message: "message:&#ffffffYou were mentioned in chat by &#84FFB8%player_name%!"
 ```
 
 | Option | Type | Description | Default |
 |--------|------|-------------|---------|
+| `mentions.enabled` | boolean | Master switch. When `false`, mentions don't color names, play sounds, show notifications or offer `@name` tab-completions | `true` |
 | `mentions.allow-without-at` | boolean | Treat a bare online player name (e.g. `Steve`) as a mention, in addition to `@Steve` | `false` |
+| `mentions.mention-message` | string | What the mentioned player sees; see below | chat message |
 
 > Enabling `allow-without-at` on servers with short or common player names may cause unintended mentions.
+
+#### Mention Notification
+
+Added in `1.6.6`. Before that, the text came from the `mentioned` key in the language file. That key is no longer used, so if you changed it, copy your text into `mentions.mention-message`.
+
+The value is written as `<type>:<text>`:
+
+| Type | Where it appears |
+|------|------------------|
+| `message:<text>` | A regular chat message |
+| `actionbar:<text>` | Text above the hotbar |
+| `title:<text>` | A title on screen (`titlebar:` works too) |
+| `bossbar:<text>` | A boss bar at the top of the screen |
+
+Set it to `""` or `"none"` to show nothing. A value without one of these types is ignored, and a warning is printed in the console. The sound from `mention-sounds` is separate and still plays when the notification is empty.
+
+Extra options go after the text, separated by `|`:
+
+```yaml
+mentions:
+  # Title with a subtitle
+  mention-message: "title:&#84FFB8You were mentioned!|subtitle:&#ffffffby %player_name%|fadein:10|stay:70|fadeout:20"
+
+  # Boss bar for 5 seconds
+  # mention-message: "bossbar:&#84FFB8%player_name% mentioned you|color:pink|overlay:progress|progress:1.0|duration:5"
+
+  # Action bar
+  # mention-message: "actionbar:&#84FFB8%player_name% mentioned you!"
+```
+
+| Type | Options |
+|------|---------|
+| `title` | `subtitle`, `fadein`, `stay`, `fadeout` (all in ticks) |
+| `bossbar` | `color` (`pink`, `blue`, `red`, `green`, `yellow`, `purple`, `white`), `overlay` (`progress`, `notched_6`, `notched_10`, `notched_12`, `notched_20`), `progress` (`0.0`-`1.0`), `duration` (seconds) |
+
+PlaceholderAPI placeholders are resolved for the player **who sent** the mention, so `%player_name%` is the sender's name. A new boss bar replaces the one still on screen instead of stacking.
+
+> In `1.6.6`, `{player}` is **not** replaced in `mention-message`, even though the comments in the default `config.yml` use it. Use `%player_name%` instead.
 
 ## 📡 Chat Channels Configuration
 
@@ -277,6 +344,8 @@ quit-messages:
 
 ```yaml
 private-chat:
+  # Enable/disable private messages (/msg, /reply, /msgtoggle)
+  enabled: true
   sender:
     # Format for the message seen by the sender
     format: "§8[§fYou §8-> §f{receiver}§8] §f{message}"
@@ -301,8 +370,17 @@ private-chat:
   click-actions:
     # Enable/disable click-to-reply functionality on private messages
     enabled: true
-    # Command executed when clicking to reply. Use {sender} as a placeholder
-    reply-command: "/msg {sender} "
+    # Command suggested when the receiver clicks the message
+    receiver-reply-command: "/msg {sender} "
+    # Command suggested when the sender clicks their own message
+    sender-reply-command: "/msg {receiver} "
+
+  # Sound to play when a private message is received. Leave empty to disable
+  sound: ""
+  # Volume of the private message sound (0.0 to 1.0)
+  sound-volume: 1.0
+  # Pitch of the private message sound (0.5 to 2.0)
+  sound-pitch: 1.0
 
   # Optionally restrict private messages and their player tab-completions by world
   world-separation:
@@ -321,6 +399,16 @@ private-chat:
 # Format for spy mode messages
 spy-format: "§f{sender} §7-> §f{target}§7: §7{message}"
 ```
+
+| Option | Type | Description | Default |
+|--------|------|-------------|---------|
+| `private-chat.enabled` | boolean | Turns private messages off for the whole server. `/msg`, `/reply` and `/msgtoggle` then answer "This command is disabled" | `true` |
+| `click-actions.receiver-reply-command` | string | Suggested when the receiver clicks the message. `{sender}` and `{receiver}` are replaced | `"/msg {sender} "` |
+| `click-actions.sender-reply-command` | string | Suggested when the sender clicks their own message, so they reply to the right person | `"/msg {receiver} "` |
+| `sound` | string | Sound the receiver hears. Empty disables it | `""` |
+| `sound-volume` / `sound-pitch` | number | Volume (`0.0`-`1.0`) and pitch (`0.5`-`2.0`) | `1.0` / `1.0` |
+
+> `1.6.6` replaced the old `click-actions.reply-command` with `receiver-reply-command` and `sender-reply-command`. Before, clicking your own sent message suggested a reply to yourself. The old value is not carried over, so if you changed it, copy it into `receiver-reply-command`.
 
 ### Private Message World Separation
 
@@ -355,6 +443,11 @@ broadcast:
   
   # Enable random auto-broadcast messages
   random: true
+
+  # Sound to play when a broadcast is received. Leave empty to disable
+  sound: ""
+  sound-volume: 1.0   # 0.0 to 1.0
+  sound-pitch: 1.0    # 0.5 to 2.0
   
   # Example auto-broadcast configuration
   example:
@@ -367,6 +460,8 @@ broadcast:
 ### Broadcast Placeholders
 - `{message}` - The broadcast message content
 - PlaceholderAPI placeholders are resolved per player for auto-broadcasts
+
+The broadcast sound (added in `1.6.6`) plays for manual `/broadcast` messages and for auto-broadcasts.
 
 ## 💭 Chat Bubbles Configuration
 
@@ -424,14 +519,59 @@ hover-text:
 
 ## 🛡️ Content Filtering Configuration
 
-> **Limitation:** the normal private-message delivery path does not call the built-in filter helper. Do not assume these channel filters also protect `/msg` and `/reply`. Developers can moderate PMs with [`NonchatPrivateMessageEvent`](API).
+Since `1.6.6` the filters also check private messages sent with `/msg` and `/reply`. Console messages are never filtered.
+
+### Shared Filter Options
+
+Since `1.6.6` every filter (banned words, caps, anti-ad, and each anti-spam detector) has the same set of response options:
+
+| Option | Type | Description |
+|--------|------|-------------|
+| `enabled` | boolean | Turn the detection on or off |
+| `message` | string | Warning sent to the player. `""` disables it, `"@language"` uses the text from the language file |
+| `notify-message` | string | Text sent to staff and/or console. `""` disables all notifications, `"@language"` uses the language file |
+| `console-notify` | boolean | Log `notify-message` to the console. Works on its own, without `notify-staff` |
+| `actions` | list | What to do: `block`, `notify-staff`, and/or console commands (without `/`) |
+
+**Actions:**
+- `block` - the message is not sent. **Without `block`, the violation is reported, but the message goes through** (warn-only mode)
+- `notify-staff` - send `notify-message` to players with the filter's notify permission. Operators always receive it
+- Anything else is run as a console command, e.g. `mute %player_name% 10m`
+
+**Placeholders:**
+- In `message` and `notify-message`: `{player}`, `%player_name%`, `%player_uuid%`, `{message}` / `%message%` (the flagged text), and PlaceholderAPI
+- In commands: `{player}`, `%player_name%`, `%player_uuid%` and PlaceholderAPI. The chat message itself is **never** put into commands, so players can't inject commands through chat
+
+| Filter | Bypass permission | Notify permission | `@language` keys (`message` / `notify-message`) |
+|--------|-------------------|-------------------|-------------------|
+| `banned-words` | `nonchat.antiblockedwords` | `nonchat.wordblocker.notify` | - / `banned-words-detected` |
+| `caps-filter` | `nonchat.caps.bypass` | `nonchat.caps.notify` | `caps-filter` / - |
+| `anti-ad` | `nonchat.ad.bypass` | `nonchat.ad.notify` | `blocked-words` / - |
+| `anti-spam.*` | `nonchat.spam.bypass` | `nonchat.spam.notify` | - / `spam-detected-<type>` |
+
+`nonchat.caps.bypass` is not declared in `plugin.yml`, so it isn't part of `nonchat.*`. Grant it directly if needed.
+
+> In `1.6.6`, don't set `anti-ad.notify-message` to `"@language"`: anti-ad has no language key for it, so staff would see the literal text `@language`. Write the template directly, as in the default config.
+
+### Upgrading filter settings from 1.6.5
+
+On the first start of `1.6.6`, old settings are moved to the new format automatically:
+- `anti-ad.staff-notify` and `anti-ad.punish-command` become entries in `anti-ad.actions` (`block`, `notify-staff`, your punish command). `staff-notify` also sets `anti-ad.console-notify`
+- The old shared `anti-spam.console-notify` is copied into `repetitive`, `similar` and `flood`
+
+The old keys stay in the file, but only `actions` and `console-notify` are used afterwards.
 
 ### Word Filter
 
 ```yaml
 banned-words:
-  # Enable/disable the word blocking feature
   enabled: true
+  message: "&#ff0000You are not allowed to use this word!"
+  notify-message: "@language"
+  console-notify: true
+  actions:
+    - block
+    - notify-staff
 
   # Simple text matching (case-insensitive)
   words:
@@ -440,136 +580,139 @@ banned-words:
     - "anotherbadword"
     - "плохой"
 
+  # Match banned words only as whole words ("ass" won't match "class")
+  whole-words: false
+
+  # Words that are allowed even though they contain a banned word
+  exceptions: []
+
   # Regex patterns for advanced filtering (case-insensitive)
   patterns:
     - '.*\btest\b.*'      # any message containing the word "test"
     - '.*\d{4,}.*'        # 4 or more consecutive digits
-
-  message: "&#ff0000You are not allowed to use this word!"
-  console-notify: true
-  actions:
-    - block
-    - notify-staff
 ```
 
-| Option | Type | Description |
-|--------|------|-------------|
-| `enabled` | boolean | Enable the word filter |
-| `words` | array | Plain words that are blocked (case-insensitive) |
-| `patterns` | array | Regex patterns that block a message when matched |
-| `message` | string | Player warning; supports PlaceholderAPI and `%message%`; empty disables the warning |
-| `console-notify` | boolean | Include console in `notify-staff` notifications |
-| `actions` | array | `block`, `notify-staff`, or console commands with PlaceholderAPI placeholders |
+| Option | Type | Description | Default |
+|--------|------|-------------|---------|
+| `words` | list | Words that are blocked (case-insensitive) | |
+| `whole-words` | boolean | `true`: words match only as whole words. `false`: they match anywhere inside a word | `false` |
+| `exceptions` | list | Words that are always allowed, e.g. `class` when `ass` is banned. Matched as part of a word, case-insensitive. Apply to `words` only, not to `patterns` | `[]` |
+| `patterns` | list | Regex patterns that match the whole message | |
 
-Players with `nonchat.antiblockedwords` bypass this filter. Staff notifications use `nonchat.wordblocker.notify` (operators also receive them) and the language-file key `banned-words-detected`, with `{player}` and `{message}`.
-
-Detected banned word is blocked even if `block` is omitted from `actions`; removing that action does not create a warn-only mode. `words` uses case-insensitive substring matching, not whole-word matching.
+`whole-words` and `exceptions` were added in `1.6.6`. Changes to `words`, `patterns` and `exceptions` apply after `/nonchat reload`.
 
 ### Caps Filter
 
 ```yaml
 caps-filter:
   enabled: true
+  message: "@language"
+  notify-message: "&c{player} used excessive caps: {message}"
+  console-notify: false
+  actions:
+    - block
   max-caps-percentage: 70  # Maximum percentage of capital letters
   min-length: 4            # Minimum message length to check
 ```
+
+Player mentions and color codes are not counted. The language-file warning supports `{percentage}`. To notify staff, add `notify-staff` to `actions`.
 
 ### Anti-Advertisement System
 
 ```yaml
 anti-ad:
   enabled: true
-  sensitivity: 0.7                  # Detection sensitivity (0.0-1.0)
-  whitelisted-urls:                 # Allowed URLs
-    - "discord.gg/NAWsxe3J3R"
-    - "yourserver.com"
-  staff-notify: true                # Notify staff about ads
+  message: "@language"
   notify-message: '&#FFAFFB[nonchat] &f%player_name% posted advertisement: &#ff0000{message}'
-  punish-command: "ban %player_name% advertising"  # Auto-punishment command
+  console-notify: true
+  actions:
+    - block
+    - notify-staff
+    - "ban %player_name% advertising"
+
+  sensitivity: 0.7
+  whitelisted-urls:
+    - "discord.gg/NAWsxe3J3R"
+  update-tld-list: true
+  tld-list-url: "https://data.iana.org/TLD/tlds-alpha-by-domain.txt"
 ```
 
-### Anti-Advertisement Options
+| Option | Type | Description | Default |
+|--------|------|-------------|---------|
+| `sensitivity` | number | How strict detection is; see the table below | `0.7` |
+| `whitelisted-urls` | list | Allowed domains and links; see below | |
+| `update-tld-list` | boolean | Download a fresh list of domain endings (`.com`, `.net`, ...) on startup and on `/nonchat reload` | `true` |
+| `tld-list-url` | string | Where to download it from. Any copy of the official IANA `tlds-alpha-by-domain.txt` works | IANA |
 
-| Option | Type | Description |
-|--------|------|-------------|
-| `enabled` | boolean | Enable anti-advertisement system |
-| `sensitivity` | number | Detection sensitivity (0.0–1.0; values above 0.5 enable additional checks) |
-| `whitelisted-urls` | array | List of allowed URLs/invite codes |
-| `staff-notify` | boolean | Notify staff with `nonchat.ad.notify` permission and console |
-| `notify-message` | string | Staff/console template; supports PlaceholderAPI and `{message}` for flagged text |
-| `punish-command` | string | Command to execute when ad is detected |
+**Sensitivity levels:**
+
+| Value | What is detected |
+|-------|------------------|
+| `0.0`-`0.24` | Only links with `http://` / `https://` |
+| `0.25`-`0.49` | Also bare domains (`play.example.net`) and IP addresses |
+| `0.5`+ | Also common advertising phrases |
+
+Version numbers like `1.21.6` are not treated as IP addresses or domains.
+
+**Whitelist rules** (since `1.6.6`):
+- `example.com` allows the domain **and all its subdomains** (`mc.example.com`)
+- `*.example.com` allows only subdomains
+- A link with a path (`discord.gg/NAWsxe3J3R`) allows only that exact link
+
+**Domain list:** the download runs in the background and never slows chat down. Until it finishes, or if it fails, the list built into the plugin is used, so the filter also works offline. Set `update-tld-list: false` to never connect to the network.
 
 ### Anti-Spam System
 
 ```yaml
 anti-spam:
-  # Enable/disable the anti-spam filter
   enabled: true
-  
-  # Enable/disable console notifications when spam is detected
-  console-notify: true
-  
-  # Repetitive message detection
-  repetitive:
-    # Enable/disable repetitive message detection
-    enabled: true
-    # Maximum number of identical messages allowed within the time window
-    threshold: 3
-    # Time window in seconds to check for repetitive messages
-    time-window: 10
-    # Warning message sent to the player when repetitive spam is detected
-    message: "&cPlease do not send the same message repeatedly!"
-    # Actions to execute when repetitive spam is detected
-    actions:
-      - block
-      - notify-staff
-  
-  # Similar message detection
-  similar:
-    # Enable/disable similar message detection
-    enabled: true
-    # Similarity threshold (0.0-1.0). Higher values require more similarity
-    threshold: 0.85
-    # Time window in seconds to check for similar messages
-    time-window: 30
-    # Warning message sent to the player when similar spam is detected
-    message: "&cPlease do not send similar messages repeatedly!"
-    # Actions to execute when similar spam is detected
-    actions:
-      - block
-      - notify-staff
-  
-  # Flood detection
-  flood:
-    # Enable/disable flood detection
-    enabled: true
-    # Maximum number of messages allowed within the time window
-    max-messages: 5
-    # Time window in seconds to check for message flooding
-    time-window: 5
-    # Warning message sent to the player when flood spam is detected
-    message: "&cYou are sending messages too quickly! Please slow down."
-    # Actions to execute when flood spam is detected
-    actions:
-      - block
-      - notify-staff
-      - "tell %player_name% Slow down!"  # Custom commands
-```
 
-### Anti-Spam Options
+  # Exact duplicate messages
+  repetitive:
+    enabled: true
+    message: "&cPlease do not send the same message repeatedly!"
+    notify-message: "@language"
+    console-notify: true
+    actions:
+      - block
+      - notify-staff
+    threshold: 3       # Max identical messages within the window
+    time-window: 10    # Seconds
+
+  # Similar messages, ignoring mentions and formatting
+  similar:
+    enabled: true
+    message: "&cPlease do not send similar messages repeatedly!"
+    notify-message: "@language"
+    console-notify: true
+    actions:
+      - block
+      - notify-staff
+    threshold: 0.85    # Similarity from 0.0 to 1.0
+    time-window: 30
+
+  # Too many messages in a short time
+  flood:
+    enabled: true
+    message: "&cYou are sending messages too quickly! Please slow down."
+    notify-message: "@language"
+    console-notify: true
+    actions:
+      - block
+      - notify-staff
+      - "tell %player_name% Slow down!"
+    max-messages: 5
+    time-window: 5
+```
 
 | Option | Type | Description |
 |--------|------|-------------|
-| `enabled` | boolean | Enable the anti-spam system |
-| `console-notify` | boolean | Log spam notifications to console |
-| `repetitive.enabled` | boolean | Detect identical message repetition |
-| `repetitive.threshold` | number | Max identical messages allowed |
-| `repetitive.time-window` | number | Time window for repetitive checks |
-| `similar.enabled` | boolean | Detect similar message variations |
-| `similar.threshold` | number | Similarity threshold (0.0-1.0) |
-| `flood.enabled` | boolean | Detect rapid message flooding |
-| `flood.max-messages` | number | Max messages per time window |
-| `actions` | array | Actions: 'block', 'notify-staff', or custom commands |
+| `enabled` | boolean | Turn the whole anti-spam system on or off |
+| `repetitive.threshold` | number | Max identical messages within `time-window` seconds |
+| `similar.threshold` | number | How similar messages must be to count (`0.0`-`1.0`, higher = closer match) |
+| `flood.max-messages` | number | Max messages within `time-window` seconds |
+
+Each detector also has the [shared filter options](#shared-filter-options).
 
 ## 🎨 Color Codes and Formatting
 

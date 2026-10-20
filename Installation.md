@@ -16,6 +16,7 @@ This guide will help you install and configure nonchat on your Minecraft server.
 - **[LuckPerms](https://luckperms.net/)** - Rank prefixes/suffixes and permission administration; no longer a hard dependency
 - **[DiscordSRV](https://discordsrv.com/)** - For Discord integration
 - **[Vault](https://www.spigotmc.org/resources/vault.34315/)** - For economy integration
+- **ChatColor** (by BusyBee) - Player-selected chat colors in channel messages; see [Plugin Integration](Integration)
 
 ## 🚀 Installation Steps
 
@@ -37,6 +38,7 @@ Place the following plugins in your `plugins` folder:
    - `config.yml` - main configuration
    - `deaths.yml` - custom death messages
    - `ignore.yml` - persistent ignore lists (created on first use)
+   - `msgtoggle.yml` - players who turned private messages off with `/msgtoggle` (created on first use)
    - `langs/messages_en.yml`, `messages_ru.yml`, `messages_es.yml` - language files
 
 ### Step 4: Basic Configuration
@@ -107,6 +109,8 @@ Edit the language files in `plugins/nonchat/langs/`:
 ### PlaceholderAPI Expansion
 The plugin includes a PlaceholderAPI expansion with these placeholders:
 - `%nonchat_spy_enabled%` - Shows if spy mode is enabled for the player
+- `%nonchat_msg_enabled%` - Shows if the player has private messages turned on
+- `%nonchat_ignored%` - Shows if the player is ignoring anyone
 - `%nonchat_bubble_enabled%` - Shows if chat bubbles are enabled
 - `%nonchat_caps_filter_enabled%` - Shows if the caps filter is enabled
 - `%nonchat_current_channel%` - The player's current chat channel
@@ -123,6 +127,7 @@ The plugin includes a PlaceholderAPI expansion with these placeholders:
 /nonchat help        # Show help
 /channel list        # List available channels
 /msg <player> hello  # Send private message
+/msgtoggle           # Turn your private messages off/on
 /me is testing       # Test roleplay command
 ```
 
@@ -134,7 +139,7 @@ The plugin includes a PlaceholderAPI expansion with these placeholders:
 1. Start typing `@` in chat and confirm online player names appear in autocomplete
 2. Do the same inside `/msg <player> @...` and `/reply @...`
 3. Send a message with `@PlayerName`
-4. Confirm an eligible target within the channel's range receives the configured mention notification and sound
+4. Confirm an eligible target within the channel's range receives the configured mention notification (`mentions.mention-message`) and sound
 
 ### Optional: Restrict Private Messages by World
 ```yaml

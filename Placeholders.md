@@ -19,10 +19,23 @@ nonchat registers its own PlaceholderAPI expansion with the following placeholde
 
 - `%nonchat_current_channel%` - The player's current chat channel
 - `%nonchat_spy_enabled%` - Whether spy mode is enabled for the player
+- `%nonchat_msg_enabled%` - Whether the player has private messages turned on
+- `%nonchat_ignored%` - Whether the player is ignoring anyone
 - `%nonchat_bubble_enabled%` - Whether chat bubbles are enabled
 - `%nonchat_caps_filter_enabled%` - Whether the caps filter is enabled
 
-Their output text is customizable in the language files under `placeholders.*`.
+Their output text is customizable in the language files under `placeholders.*`:
+
+```yaml
+placeholders:
+  msg: # %nonchat_msg_enabled%
+    enabled: "&#ffffffPrivate Messages: &#84FFB8Enabled"
+    disabled: "&#ffffffPrivate Messages: &#ff0000Disabled"
+  ignored: # %nonchat_ignored%
+    true: "&#84FFB8You are ignoring players"
+    false: "&#ff0000You are not ignoring anyone"
+```
+
 Placeholders from other plugins (for example `%player_ping%`) can be used as well.
 
 ## 📡 Available Interactive Placeholders

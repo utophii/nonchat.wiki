@@ -31,7 +31,7 @@ If you can't resolve your issue:
 **Solution:**
 1. Install [PlaceholderAPI](https://placeholderapi.com/) and confirm it enables successfully.
 2. Restart the server.
-3. LuckPerms is optional in 1.6.5. If an older JAR requires it, install it or update nonchat after checking compatibility.
+3. LuckPerms is optional since 1.6.5. If an older JAR requires it, install it or update nonchat after checking compatibility.
 
 #### Wrong Minecraft Version
 **Symptom:** the server version is outside the current adapter range, or startup reports missing Paper classes.
@@ -63,7 +63,7 @@ If you can't resolve your issue:
 - **Hooks appear disconnected:** do not shade/relocate `nonchat-api`; declare `depend: [nonchat]` and register after nonchat enables.
 - **Duplicate processing:** retain hook instances, register only once, and unregister them on disable.
 - **Java placeholder disappears after reload:** the placeholder registry is rebuilt from configuration; explicitly restore your own registration.
-- **PM moderation does not run:** the normal `MessageManager` path does not invoke its built-in filters. Use `NonchatPrivateMessageEvent` for custom checks.
+- **Custom PM moderation:** since 1.6.6 the built-in filters check player private messages. Use `NonchatPrivateMessageEvent` for your own checks. If you change the receiver with `setReceiver()`, ignore lists, world separation, and `/msgtoggle` are not checked again for the new receiver.
 
 See [Developer API](API) for examples, event timing, and lifecycle rules.
 
@@ -159,6 +159,21 @@ Disable name-only mentions:
 ```yaml
 mentions:
   allow-without-at: false
+```
+
+#### Mention Notification Missing or Wrong
+**Symptom:** The mentioned player hears the sound but sees nothing, or the console warns about `mentions.mention-message`
+
+**Solution:**
+1. Check that `mentions.enabled` is `true`
+2. Since 1.6.6, the text is set in `mentions.mention-message` in `config.yml`, not in the `mentioned` language key
+3. The value must start with `message:`, `actionbar:`, `title:` or `bossbar:`. An empty value or `none` shows nothing
+4. Use `%player_name%` for the sender's name. `{player}` is not replaced in 1.6.6
+
+```yaml
+mentions:
+  enabled: true
+  mention-message: "actionbar:&#84FFB8%player_name% mentioned you!"
 ```
 
 ## 📡 Channel Issues
@@ -274,7 +289,25 @@ groups:
       - nonchat.message  # Send messages
       - nonchat.reply    # Reply to messages
       - nonchat.ignore   # Ignore players
+      - nonchat.msgtoggle # Turn private messages off/on
 ```
+
+#### "This command is disabled"
+**Symptom:** `/msg`, `/reply` and `/msgtoggle` all answer "This command is disabled"
+
+**Solution:** Private messages are turned off for the whole server. Set `private-chat.enabled: true` and run `/nonchat reload`.
+
+#### "has private messages disabled"
+**Symptom:** "Player has private messages disabled" or "You have private messages disabled"
+
+**Solution:**
+1. The target turned private messages off with `/msgtoggle`. Only staff with `nonchat.msgtoggle.bypass` can message them
+2. If the message is about you, you turned your own private messages off. Run `/msgtoggle` again to turn them back on
+3. Staff can toggle another player with `/msgtoggle <player>` (`nonchat.msgtoggle.others`)
+4. The setting is saved in `plugins/nonchat/msgtoggle.yml`
+
+#### Clicking a Message Replies to the Wrong Player
+**Solution:** Since 1.6.6 there are two settings: `private-chat.click-actions.receiver-reply-command` (`"/msg {sender} "`) and `sender-reply-command` (`"/msg {receiver} "`). The old `reply-command` is no longer used.
 
 #### Player Not Found
 **Symptom:** "Player is offline" / "player not found" error
@@ -296,7 +329,7 @@ groups:
 
 **Solution:**
 1. Check if the target is ignoring the sender (ignore data is stored in `plugins/nonchat/ignore.yml`)
-2. Verify target has `nonchat.message` permission
+2. Check if the message was blocked by a chat filter. Filters also check private messages
 3. Check if message delivery notifications are enabled:
    ```yaml
    message-delivery:
@@ -317,10 +350,13 @@ groups:
 **Symptom:** Legitimate words being blocked
 
 **Solution:**
-Review and refine your blocked words list:
+Match words only as whole words, add exceptions, and review the list:
 ```yaml
 banned-words:
   enabled: true
+  whole-words: true       # "ass" no longer matches "class"
+  exceptions:             # Always allowed
+    - "class"
   words:
     - "spam"              # Remove if too broad
     - "badword"
@@ -340,12 +376,37 @@ Adjust sensitivity and whitelist legitimate URLs:
 ```yaml
 anti-ad:
   enabled: true
-  sensitivity: 0.5        # Lower = less sensitive
+  sensitivity: 0.4        # Below 0.5: no ad-phrase checks; below 0.25: only http(s) links
   whitelisted-urls:
-    - "discord.gg/NAWsxe3J3R"
-    - "yourserver.com"
+    - "discord.gg/NAWsxe3J3R"  # Only this exact link
+    - "yourserver.com"         # Also allows play.yourserver.com
     - "legitimate-site.com"
 ```
+
+Version numbers such as `1.21.6` are no longer flagged as IP addresses.
+
+#### Filters Check Private Messages
+**Symptom:** After updating to 1.6.6, `/msg` and `/reply` are blocked by banned words, caps, anti-ad, or anti-spam
+
+**Solution:** This is expected: since 1.6.6, player private messages go through the same filters as public chat. Give trusted players the bypass permissions (`nonchat.antiblockedwords`, `nonchat.caps.bypass`, `nonchat.ad.bypass`, `nonchat.spam.bypass`) or adjust the filter settings.
+
+#### Filter Warns but Doesn't Block (or the other way)
+**Symptom:** A violation is reported, but the message still appears
+
+**Solution:** A filter blocks a message only if `block` is in its `actions`. Without it, the filter only warns and notifies:
+```yaml
+banned-words:
+  actions:
+    - block          # Remove for warn-only mode
+    - notify-staff
+```
+
+#### Staff Don't Get Filter Notifications
+**Solution:**
+1. Add `notify-staff` to the filter's `actions`
+2. Make sure `notify-message` is not empty
+3. Give staff the notify permission: `nonchat.wordblocker.notify`, `nonchat.caps.notify`, `nonchat.ad.notify`, or `nonchat.spam.notify`
+4. Console logging is controlled separately by `console-notify`
 
 #### Caps Filter Too Aggressive
 **Symptom:** Normal messages blocked for "too many caps"
@@ -468,6 +529,11 @@ format: "&#FF0000§lBold Red §r§aGreen"
 - Plugin using default values
 
 ### Common Causes & Solutions
+
+#### Settings Changed After an Update
+**Symptom:** New options appeared in `config.yml`, or old filter options look different
+
+**Solution:** When nonchat updates, it adds missing options and keeps your values. A copy of the old file is saved in `plugins/nonchat/backups/`. In 1.6.6, old `anti-ad.staff-notify` / `punish-command` settings are converted to `anti-ad.actions`. See [Configuration](Configuration). If you changed the `mentioned` language message or `private-chat.click-actions.reply-command`, move your text to `mentions.mention-message` / `receiver-reply-command` by hand.
 
 #### YAML Syntax Errors
 **Symptom:** Plugin fails to load or reset to defaults

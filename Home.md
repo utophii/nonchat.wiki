@@ -2,7 +2,7 @@
 
 Welcome to the official documentation for **nonchat** - the most elegant chat solution for your Minecraft server!
 
-Documentation updated for **nonchat 1.6.5**. The current source targets Minecraft **1.21.6–26.3** on Paper-compatible servers. See [Installation](Installation) for Java requirements and dependencies.
+Documentation updated for **nonchat 1.6.6**. The current source targets Minecraft **1.21.6–26.3** on Paper-compatible servers. See [Installation](Installation) for Java requirements and dependencies.
 
 ## 📋 Table of Contents
 
@@ -38,17 +38,18 @@ Documentation updated for **nonchat 1.6.5**. The current source targets Minecraf
 nonchat is a powerful and feature-rich chat management plugin for Minecraft that offers:
 
 - 🎨 Customizable chat formats with HEX color support
-- 💬 Enhanced private messaging system with hover text and click-to-reply
-- 🔔 Player mentions with customizable sounds, colors, highlights, and @mention autocomplete
+- 💬 Enhanced private messaging system with hover text, click-to-reply and sounds
+- 🔔 Player mentions with customizable notifications (chat, action bar, title, boss bar), sounds, colors, and @mention autocomplete
 - 💭 Chat bubbles above players' heads
 - 📢 Automatic broadcasting system
-- 🛡️ Advanced content filtering (word filter, caps filter, anti-ad, anti-spam)
+- 🛡️ Advanced content filtering (word filter, caps filter, anti-ad, anti-spam) for public chat and private messages
 - ⚰️ Custom death messages
 - 🎭 Roleplay commands (/me and /roll)
 - 🔒 Multi-channel chat system with permissions, radius control, and per-world radii
 - 🌍 Optional world separation for private messages and spy mode
 - 💡 Interactive placeholders ([ping], [item]) with custom placeholder support
 - 🔗 DiscordSRV integration for seamless chat synchronization
+- 🌈 BusyBee ChatColor support for players' chosen chat colors
 - 🎯 Intelligent anti-spam system (repetitive, similar, and flood detection)
 - 🎵 Custom join/quit sounds and messages
 - 🧩 Developer API for channel filters/processors, private-message events, and broadcast events (see [API limitations](API))

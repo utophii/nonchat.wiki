@@ -14,6 +14,7 @@ nonchat provides fully customizable chat formats with support for:
 - Legacy Minecraft color codes (`§c`)
 - PlaceholderAPI placeholders
 - Custom formatting per channel
+- BusyBee ChatColor selections applied to message text (since `1.6.6`, see [Plugin Integration](Integration))
 
 ### Format Structure
 ```yaml
@@ -32,7 +33,7 @@ format: "§7(§6G§7)§r %luckperms_prefix% §f%player_name%§r %luckperms_suffi
 
 ## 💬 Private Messaging System
 
-For custom PM moderation, see [Developer API](API). Normal delivery path does not invoke the built-in chat filter helper.
+Chat filters (banned words, caps, ads, spam) also check private messages. For custom PM moderation, see [Developer API](API).
 
 ### Features
 - One-on-one private conversations
@@ -40,6 +41,9 @@ For custom PM moderation, see [Developer API](API). Normal delivery path does no
 - Reply targets updated for both players, so `/reply` always follows the active conversation
 - Spy mode for staff monitoring
 - Persistent ignore system for blocking unwanted messages
+- `/msgtoggle` to turn private messages off and on
+- Optional sound when a private message arrives
+- Can be turned off for the whole server with `private-chat.enabled: false`
 - Optional world separation for private messages
 - `@mention` autocomplete inside `/msg` and `/reply`
 - Hover text on messages with click-to-reply
@@ -50,12 +54,14 @@ For custom PM moderation, see [Developer API](API). Normal delivery path does no
 /msg <player> <message>    # Send private message
 /r <message>              # Reply to last message
 /ignore <player>          # Ignore/unignore a player
+/msgtoggle [player]       # Turn private messages off/on
 /spy                      # Toggle spy mode (staff only)
 ```
 
 ### Configuration
 ```yaml
 private-chat:
+  enabled: true
   sender:
     format: "§8[§fYou §8-> §f{receiver}§8] §f{message}"
     hover:
@@ -73,7 +79,12 @@ private-chat:
   
   click-actions:
     enabled: true
-    reply-command: "/msg {sender} "
+    receiver-reply-command: "/msg {sender} "
+    sender-reply-command: "/msg {receiver} "
+
+  sound: ""          # e.g. "entity.experience_orb.pickup"; empty = no sound
+  sound-volume: 1.0
+  sound-pitch: 1.0
 
   # Restrict private messages to world groups
   world-separation:
@@ -91,6 +102,13 @@ Tab-completion, `@mention` suggestions, and spy output follow the same rule
 (`nonchat.spy.all` bypasses it for spies). Targets outside the group are reported
 as "player not found" so their presence is not exposed.
 
+### Turning Private Messages Off
+`/msgtoggle` turns a player's private messages off or on. While they are off, the
+player can neither receive nor start private messages. Staff can toggle other
+players with `/msgtoggle <player>` and still message players who turned them off
+with `nonchat.msgtoggle.bypass`. The setting is saved by UUID in
+`plugins/nonchat/msgtoggle.yml` and survives restarts.
+
 ### Persistent Ignore Lists
 Ignore lists are stored by UUID in `plugins/nonchat/ignore.yml` and survive server
 restarts and player renames.
@@ -98,6 +116,9 @@ restarts and player renames.
 ### Permissions
 - `nonchat.message` - Send private messages
 - `nonchat.reply` - Reply to messages
+- `nonchat.msgtoggle` - Turn your own private messages off/on
+- `nonchat.msgtoggle.others` - Toggle private messages for other players
+- `nonchat.msgtoggle.bypass` - Message players who turned private messages off
 - `nonchat.ignore` - Ignore players
 - `nonchat.spy` - Use spy mode
 - `nonchat.spy.all` - See all private messages regardless of world separation
@@ -106,11 +127,13 @@ restarts and player renames.
 
 ### Overview
 Players can mention each other in chat using `@username`. The mentioned player receives:
-- Visual notification with highlight and custom colors
+- A notification as a chat message, action bar, title or boss bar (configurable, or turned off)
 - Sound notification (configurable sound, volume, and pitch)
-- Hover text showing who mentioned them
 - Optional coloring of @mentions in the sender's message
 - Autocomplete suggestions for visible online players while typing (chat, `/msg`, and `/reply`)
+
+Only players within the channel's range who can receive the channel are notified.
+The whole system can be turned off with `mentions.enabled: false`.
 
 ### Mentions Without `@`
 Set `mentions.allow-without-at: true` to also trigger a mention when a player's
@@ -123,8 +146,11 @@ mentions:
 
 ### Configuration
 ```yaml
-# Mention notifications are handled through language files
-mentioned: "&#ffffffYou were mentioned in chat by &#84FFB8{player}!"
+mentions:
+  enabled: true
+  allow-without-at: false
+  # message:, actionbar:, title: or bossbar: - or "" to show nothing
+  mention-message: "message:&#ffffffYou were mentioned in chat by &#84FFB8%player_name%!"
 
 # Mention sounds and colors
 mention-sounds:
@@ -136,10 +162,17 @@ mention-sounds:
 mention-colors:
   enabled: true
   color: "&#FFAFFB"
-
-mentions:
-  allow-without-at: false
 ```
+
+Examples of other notification types:
+
+```yaml
+mention-message: "actionbar:&#84FFB8%player_name% mentioned you!"
+mention-message: "title:&#84FFB8You were mentioned!|subtitle:&#ffffffby %player_name%|stay:70"
+mention-message: "bossbar:&#84FFB8%player_name% mentioned you|color:pink|duration:5"
+```
+
+All options are listed in [Configuration](Configuration).
 
 ## 💭 Chat Bubbles
 
@@ -180,6 +213,7 @@ Transparent backgrounds are available through the configured alpha channel on su
 broadcast:
   format: "\n§#FFAFFBBroadcast: §f{message}\n"
   random: true
+  sound: ""          # Optional sound for every broadcast
   
   example:
     enabled: true
@@ -196,6 +230,23 @@ broadcast:
 
 ## 🛡️ Content Filtering
 
+All filters check public chat and private messages (`/msg`, `/reply`). Every filter works the same way:
+
+```yaml
+<filter>:
+  enabled: true
+  message: "..."          # Warning for the player ("" = none, "@language" = language file)
+  notify-message: "..."   # Text for staff/console ("" = none)
+  console-notify: true    # Also log to console
+  actions:
+    - block               # Stop the message (remove for warn-only mode)
+    - notify-staff        # Notify staff with the filter's notify permission
+    - "mute %player_name% 10m"  # Any console command
+```
+
+The chat message itself is never put into commands, so players can't inject
+commands through chat. See [Configuration](Configuration) for all options.
+
 ### Word Filter
 Blocks inappropriate words and phrases:
 
@@ -205,13 +256,15 @@ banned-words:
   words:
     - "spam"
     - "badword"
-    - "anotherbadword"
+  whole-words: false   # true: "ass" no longer matches "class"
+  exceptions:          # Always allowed, even if they contain a banned word
+    - "class"
   patterns:
     - '.*\btest\b.*'
 ```
 
 ### Caps Filter
-Prevents excessive capitalization:
+Prevents excessive capitalization. Player mentions are not counted:
 
 ```yaml
 caps-filter:
@@ -221,51 +274,56 @@ caps-filter:
 ```
 
 ### Anti-Advertisement System
-Advanced detection of server advertisements:
+Detects links, server addresses and advertising phrases:
 
 ```yaml
 anti-ad:
   enabled: true
-  sensitivity: 0.7        # Detection sensitivity (0.0-1.0)
-  whitelisted-urls:       # Allowed URLs
-    - "discord.gg/NAWsxe3J3R"
-  staff-notify: true      # Notify staff about ads
-  punish-command: "ban %player_name% advertising"  # Auto-punishment
+  sensitivity: 0.7        # 0.0-0.24: links only, 0.25+: domains/IPs, 0.5+: ad phrases
+  whitelisted-urls:
+    - "example.com"            # The domain and all its subdomains
+    - "discord.gg/NAWsxe3J3R"  # Only this exact link
+  update-tld-list: true   # Keep the list of domain endings up to date
+  actions:
+    - block
+    - notify-staff
+    - "ban %player_name% advertising"
 ```
 
+Version numbers like `1.21.6` are not mistaken for server addresses. The list of
+domain endings (`.com`, `.net`, ...) is refreshed in the background, and the
+built-in copy is used offline.
+
 ### Anti-Spam System
-Intelligent spam detection with contextual analysis:
+Three detectors, each with its own settings and actions:
 
 ```yaml
 anti-spam:
   enabled: true
   
-  # Repetitive message detection
+  # Exact duplicate messages
   repetitive:
     enabled: true
     threshold: 3          # Max identical messages
     time-window: 10       # Time window in seconds
-    message: "&cPlease do not send the same message repeatedly!"
     actions:
       - block
       - notify-staff
   
-  # Similar message detection
+  # Similar messages, ignoring mentions and formatting
   similar:
     enabled: true
     threshold: 0.85       # Similarity threshold
-    time-window: 30       # Time window in seconds
-    message: "&cPlease do not send similar messages repeatedly!"
+    time-window: 30
     actions:
       - block
       - notify-staff
   
-  # Flood detection
+  # Too many messages in a short time
   flood:
     enabled: true
     max-messages: 5       # Max messages per time window
-    time-window: 5        # Time window in seconds
-    message: "&cYou are sending messages too quickly! Please slow down."
+    time-window: 5
     actions:
       - block
       - notify-staff
@@ -390,6 +448,7 @@ interactive-placeholders:
 - Configurable message formatting
 - Support for Discord to Minecraft and Minecraft to Discord
 - Channel linking functionality
+- Discord messages appear in game only once
 
 ### Setup
 1. Install DiscordSRV
@@ -444,6 +503,9 @@ message-delivery:
 | **Roleplay Support** | /me and /roll commands for RP servers | ✅ |
 | **Staff Tools** | Spy mode, staff chat, and moderation features | ✅ |
 | **Persistent Ignore Lists** | Ignore data stored by UUID in `ignore.yml` | ✅ |
+| **Private Message Toggle** | `/msgtoggle`, saved in `msgtoggle.yml` | ✅ |
+| **Custom Mention Notifications** | Chat, action bar, title or boss bar | ✅ |
+| **ChatColor Support** | BusyBee ChatColor selections in channel messages | ✅ |
 | **Discord Integration** | Seamless chat synchronization | ✅ |
 | **Performance Optimized** | Built with efficiency in mind | ✅ |
 
