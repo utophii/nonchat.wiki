@@ -2,7 +2,7 @@
 
 Welcome to the official documentation for **nonchat** - the most elegant chat solution for your Minecraft server!
 
-Documentation updated for **nonchat 1.6.6**. The current source targets Minecraft **1.21.6–26.3** on Paper-compatible servers. See [Installation](Installation) for Java requirements and dependencies.
+Documentation updated for **nonchat 1.6.7**. The current source targets Minecraft **1.21.6–26.3** on Paper-compatible servers. See [Installation](Installation) for Java requirements and dependencies.
 
 ## 📋 Table of Contents
 
@@ -12,6 +12,7 @@ Documentation updated for **nonchat 1.6.6**. The current source targets Minecraf
 - [Configuration](Configuration)
 - [Commands & Permissions](Commands)
 - [Chat Channels](Channels)
+- [Chat Moderation](Moderation)
 - [Interactive Placeholders](Placeholders)
 - [Plugin Integration](Integration)
 - [Developer API](API)
@@ -24,7 +25,7 @@ Documentation updated for **nonchat 1.6.6**. The current source targets Minecraf
 1. Download the latest compatible release from [Modrinth](https://modrinth.com/plugin/nonchat)
 2. Install the required **PlaceholderAPI** plugin, then place the nonchat `.jar` file in your server's `plugins` folder
 3. Start/restart your server
-4. Configure the plugin in `plugins/nonchat/config.yml`
+4. Configure the plugin in `plugins/nonchat/config.yml`, and the chat filters in `plugins/nonchat/moderation.yml`
 
 ## 🔗 Useful Links
 
@@ -42,7 +43,7 @@ nonchat is a powerful and feature-rich chat management plugin for Minecraft that
 - 🔔 Player mentions with customizable notifications (chat, action bar, title, boss bar), sounds, colors, and @mention autocomplete
 - 💭 Chat bubbles above players' heads
 - 📢 Automatic broadcasting system
-- 🛡️ Advanced content filtering (word filter, caps filter, anti-ad, anti-spam) for public chat and private messages
+- 🛡️ Chat moderation (banned words, caps, anti-ad, anti-spam) for public chat, private messages and `/me`, with escalating sanction tiers and saved strikes
 - ⚰️ Custom death messages
 - 🎭 Roleplay commands (/me and /roll)
 - 🔒 Multi-channel chat system with permissions, radius control, and per-world radii

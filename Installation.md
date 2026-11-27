@@ -36,7 +36,9 @@ Place the following plugins in your `plugins` folder:
 1. Start or restart your Minecraft server
 2. The plugin will automatically generate its files in `plugins/nonchat/`:
    - `config.yml` - main configuration
+   - `moderation.yml` - chat filters and sanction tiers (since `1.6.7`, see [Chat Moderation](Moderation))
    - `deaths.yml` - custom death messages
+   - `strikes.yml` - moderation strikes of players, kept across restarts
    - `ignore.yml` - persistent ignore lists (created on first use)
    - `msgtoggle.yml` - players who turned private messages off with `/msgtoggle` (created on first use)
    - `langs/messages_en.yml`, `messages_ru.yml`, `messages_es.yml` - language files
@@ -112,7 +114,7 @@ The plugin includes a PlaceholderAPI expansion with these placeholders:
 - `%nonchat_msg_enabled%` - Shows if the player has private messages turned on
 - `%nonchat_ignored%` - Shows if the player is ignoring anyone
 - `%nonchat_bubble_enabled%` - Shows if chat bubbles are enabled
-- `%nonchat_caps_filter_enabled%` - Shows if the caps filter is enabled
+- `%nonchat_caps_filter_enabled%` - Shows if the caps filter (`caps.enabled` in `moderation.yml`) is enabled
 - `%nonchat_current_channel%` - The player's current chat channel
 
 ## 🧪 Testing the Installation
@@ -191,8 +193,9 @@ If you encounter issues:
 After completing the installation:
 1. Read about [Core Features](Features)
 2. Learn about [Configuration](Configuration) options
-3. Explore [Chat Channels](Channels) setup
-4. Check out [Interactive Placeholders](Placeholders)
+3. Set up [Chat Moderation](Moderation) rules and sanctions
+4. Explore [Chat Channels](Channels) setup
+5. Check out [Interactive Placeholders](Placeholders)
 
 <div align="center">
   <img src="https://raw.githubusercontent.com/utophii/nonchat/main/assets/nonchat-logo.png" alt="nonchat Logo" width="100"/>

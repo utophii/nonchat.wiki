@@ -28,7 +28,7 @@ This page provides a comprehensive reference for all commands and permissions av
 ```bash
 /nonchat reload
 ```
-- **Description:** Reloads plugin configuration
+- **Description:** Reloads plugin configuration, including `moderation.yml` (moderation strikes are kept)
 - **Permission:** `nonchat.reload`
 - **Aliases:** None
 
@@ -137,7 +137,7 @@ This page provides a comprehensive reference for all commands and permissions av
 ```
 - **Description:** Toggle spy mode to view private messages
 - **Permission:** `nonchat.spy`
-- **Notes:** With `private-chat.world-separation` enabled, spies only see conversations in their own world group unless they have `nonchat.spy.all`
+- **Notes:** With `private-chat.world-separation` enabled, spies only see conversations in their own world group unless they have `nonchat.spy.all`. The message is inserted into the spy format as plain text, so text that looks like a MiniMessage tag is no longer parsed there
 - **Usage Examples:**
   ```bash
   /spy               # Toggle spy mode on/off
@@ -151,6 +151,7 @@ This page provides a comprehensive reference for all commands and permissions av
 ```
 - **Description:** Send a first-person roleplay message
 - **Permission:** `nonchat.me`
+- **Notes:** The message goes through [chat moderation](Moderation), is hidden from players who ignore the sender, and supports formatting only with `nonchat.color` (see [formatting permissions](Configuration#formatting-in-player-messages))
 - **Usage Examples:**
   ```bash
   /me waves hello
@@ -425,7 +426,21 @@ nonchat.chatbubbles:
 nonchat.color:
   description: Allows using colors and text formatting in chat
   default: op
+
+nonchat.format.click:
+  description: Allows MiniMessage click events in chat, requires nonchat.color
+  default: op
+
+nonchat.format.hover:
+  description: Allows MiniMessage hover events in chat, requires nonchat.color
+  default: op
+
+nonchat.format.insertion:
+  description: Allows MiniMessage text insertion in chat, requires nonchat.color
+  default: op
 ```
+
+The `nonchat.format.*` nodes were added in `1.6.7`. Without them, `nonchat.color` allows only colors, gradients and text decorations, not `<click>`, `<hover>` or `<insert>`. They are not part of `nonchat.*`, but operators have them by default. See [Formatting in Player Messages](Configuration#formatting-in-player-messages).
 
 #### Notification Permissions
 ```yaml
@@ -446,7 +461,7 @@ nonchat.caps.notify:
   default: op
 ```
 
-Operators receive filter notifications even without these nodes. See [Configuration](Configuration) for `notify-staff` and `console-notify`.
+Operators receive filter notifications even without these nodes. See [Chat Moderation](Moderation) for `notify-staff` and `console-notify`.
 
 ### Channel-Specific Permissions
 

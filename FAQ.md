@@ -1,10 +1,10 @@
 # Frequently Asked Questions
 
-Answers for nonchat **1.6.6**. For errors and diagnostic steps, see [Troubleshooting](Troubleshooting).
+Answers for nonchat **1.6.7**. For errors and diagnostic steps, see [Troubleshooting](Troubleshooting).
 
 ## Which Minecraft versions and server software should I use?
 
-The current source targets **Minecraft 1.21.6–26.3** and uses Paper APIs. Use Paper or a compatible fork, such as Purpur, and check the selected release's game-version metadata. Older wiki references to 1.16.5 are not requirements for 1.6.6. Plain Bukkit/Spigot and Folia should not be assumed supported.
+The current source targets **Minecraft 1.21.6–26.3** and uses Paper APIs. Use Paper or a compatible fork, such as Purpur, and check the selected release's game-version metadata. Older wiki references to 1.16.5 are not requirements for 1.6.7. Plain Bukkit/Spigot and Folia should not be assumed supported.
 
 Use Java 21 for Paper 1.21.x and Java 25 for Paper 26.1+; see [Installation](Installation) and the [Paper requirements](https://docs.papermc.io/paper/getting-started/#requirements).
 
@@ -46,17 +46,33 @@ Yes, since 1.6.6. A player runs `/msgtoggle` to turn their private messages off 
 
 ## Do chat filters also protect private messages?
 
-Yes, since 1.6.6. Banned words, caps, anti-ad, and anti-spam check `/msg` and `/reply` from players with the same settings and bypass permissions as public chat. Messages sent from the console are not filtered. Developers can add their own moderation with `NonchatPrivateMessageEvent`; see [Developer API](API).
+Yes, since 1.6.6. Banned words, caps, advertising, and spam check `/msg` and `/reply` from players with the same settings and bypass permissions as public chat. Since 1.6.7 they also check `/me`. Messages sent from the console are not filtered. Developers can add their own moderation with `NonchatPrivateMessageEvent`, see [Developer API](API).
 
 ## How do I change what clicking a player's name does?
 
 Set `hover-text.click-command`, for example `"/m %player_name% "`. It suggests a command rather than executing it. An empty string disables clicking. Hover text must be enabled and non-empty. See [Configuration](Configuration).
 
+## Where did the filter settings in config.yml go?
+
+Since 1.6.7 they are in `plugins/nonchat/moderation.yml`. On the first start of 1.6.7 the old `banned-words`, `caps-filter`, `anti-ad` and `anti-spam` sections are moved there automatically, and a copy of the old file is saved as `config.yml.pre-moderation.bak`. Some sections were renamed: `caps-filter` is now `caps`, `anti-ad` is `advertising`, `anti-spam` is `spam`. After the upgrade, replace `{player}` with `%player_name%` in `notify-message` and commands, because `{player}` is no longer replaced. See [Upgrading from 1.6.6](Moderation#-upgrading-from-166).
+
+## How do I punish players who keep breaking the rules?
+
+Use sanction tiers in `moderation.yml` (since 1.6.7). Every violation gives a strike, and each tier runs once the player has enough strikes, for example a warning at 1 strike, a kick at 3 and a ban at 5. Strikes of a kind reset after the tier's `expire` passes without a new violation, and they are kept across restarts in `strikes.yml`. See [Chat Moderation](Moderation).
+
 ## How do I configure banned-word and advertisement notifications?
 
-Since 1.6.6 every filter (`banned-words`, `caps-filter`, `anti-ad`, and each `anti-spam` detector) uses the same options: `message` (player warning), `notify-message` (staff/console text), `console-notify`, and `actions`. Add `notify-staff` to `actions` to notify staff with the filter's permission (`nonchat.wordblocker.notify`, `nonchat.caps.notify`, `nonchat.ad.notify`, `nonchat.spam.notify`); operators always receive notifications.
+Every rule in `moderation.yml` (`banned-words`, `caps`, `advertising`, and each `spam` check) has `message` (player warning), `notify-message` (staff/console text), `console-notify`, and `tiers`. Add `notify-staff` to a tier's `actions` to notify staff with the rule's permission (`nonchat.wordblocker.notify`, `nonchat.caps.notify`, `nonchat.ad.notify`, `nonchat.spam.notify`). Operators always receive notifications.
 
-Removing `block` from `actions` makes the filter warn-only: the violation is reported, but the message is sent. Old `anti-ad.staff-notify` and `punish-command` settings are converted to `actions` automatically. See [Configuration](Configuration) for details.
+Set `block: false` to make a rule warn-only: the violation is reported, but the message is sent. See [Chat Moderation](Moderation) for details.
+
+## Why can't players use click or hover tags in chat any more?
+
+Since 1.6.7, `nonchat.color` covers only colors, gradients and text decorations. `<click>`, `<hover>` and `<insert>` in player messages need `nonchat.format.click`, `nonchat.format.hover` and `nonchat.format.insertion` as well (default: op). This stops players from sending messages that run commands when clicked. See [Formatting in Player Messages](Configuration#formatting-in-player-messages).
+
+## Can Bedrock players be mentioned?
+
+Yes. Set `mentions.bedrock-prefix` in `config.yml` (since 1.6.7) to Floodgate's `username-prefix`, `"."` by default. Then `@.Steve` mentions the Bedrock player `.Steve`. See [Plugin Integration](Integration#geyser--floodgate).
 
 ## How do I change the "you were mentioned" notification?
 
@@ -66,7 +82,7 @@ Edit `mentions.mention-message` in `config.yml`. It can be a chat message, actio
 
 Yes. The separate `nonchat-api` module exposes channel lookup, message filters/processors, and Bukkit events for private messages and broadcasts. Add it as `provided`/`compileOnly`, declare `depend: [nonchat]`, and register your hooks in `onEnable()`.
 
-The [Developer API](API) page includes Maven/Gradle setup, a complete example, method references, lifecycle rules, and limitations. In particular, `NonchatChannelMessageEvent` exists but is not emitted by the current 1.6.6 chat pipeline; use filters/processors for working channel hooks.
+The [Developer API](API) page includes Maven/Gradle setup, a complete example, method references, lifecycle rules, and limitations. In particular, `NonchatChannelMessageEvent` exists but is not emitted by the 1.6.7 chat pipeline. Use filters/processors for working channel hooks.
 
 ## Where are custom death messages configured?
 

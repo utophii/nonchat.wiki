@@ -14,6 +14,16 @@ This page provides detailed documentation for all configuration options availabl
 - **Purpose:** Localization and message customization
 - **Languages:** English (en), Russian (ru), Spanish (es)
 
+### Moderation
+- **File:** `plugins/nonchat/moderation.yml`
+- **Purpose:** Chat filters and sanction tiers ([Chat Moderation](Moderation))
+- **Auto-reload:** Yes (use `/nonchat reload`)
+
+### Strike Storage
+- **File:** `plugins/nonchat/strikes.yml`
+- **Purpose:** Moderation strikes of each player (since `1.6.7`), stored by UUID
+- **Note:** Managed by the plugin - do not edit while the server is running
+
 ### Death Messages
 - **File:** `plugins/nonchat/deaths.yml`
 - **Purpose:** Custom death messages ([DeathMessages](DeathMessages))
@@ -29,7 +39,7 @@ This page provides detailed documentation for all configuration options availabl
 - **Note:** Managed by the plugin - do not edit while the server is running
 
 ### Config Updates
-When the plugin updates, missing options are added to your `config.yml` (and `deaths.yml`) automatically, and your own values are kept. This includes custom auto-broadcasts. Before changing a file, the plugin saves a copy in `plugins/nonchat/backups/`. If a file has a YAML error, it is left untouched. Old filter settings are moved to the new format; see [Upgrading filter settings from 1.6.5](#upgrading-filter-settings-from-165).
+When the plugin updates, missing options are added to your `config.yml`, `deaths.yml` and `moderation.yml` automatically, and your own values are kept. This includes custom auto-broadcasts. The bundled language files (`messages_en.yml`, `messages_ru.yml`, `messages_es.yml`) are updated the same way, so new messages appear without deleting the file. Before changing a file, the plugin saves a copy in `plugins/nonchat/backups/`. If a file has a YAML error, it is left untouched. Old filter settings from `config.yml` are moved to `moderation.yml`, see [Upgrading from 1.6.6](Moderation#-upgrading-from-166).
 
 ## ⚙️ Main Configuration Options
 
@@ -153,6 +163,8 @@ mentions:
   enabled: true
   # If true, typing an online player's name mentions them even without '@'
   allow-without-at: false
+  # Name prefix that Floodgate/Geyser adds to Bedrock players ("" = none)
+  bedrock-prefix: "."
   # Notification shown to the mentioned player, written as "<type>:<text>"
   mention-message: "message:&#ffffffYou were mentioned in chat by &#84FFB8%player_name%!"
 ```
@@ -161,9 +173,12 @@ mentions:
 |--------|------|-------------|---------|
 | `mentions.enabled` | boolean | Master switch. When `false`, mentions don't color names, play sounds, show notifications or offer `@name` tab-completions | `true` |
 | `mentions.allow-without-at` | boolean | Treat a bare online player name (e.g. `Steve`) as a mention, in addition to `@Steve` | `false` |
+| `mentions.bedrock-prefix` | string | Prefix of Bedrock player names (Floodgate's `username-prefix`). Lets `@.Steve` and `.Steve` work as mentions. `""` if you use no prefix | `"."` |
 | `mentions.mention-message` | string | What the mentioned player sees; see below | chat message |
 
 > Enabling `allow-without-at` on servers with short or common player names may cause unintended mentions.
+
+`bedrock-prefix` was added in `1.6.7`. Set it to the same value as `username-prefix` in Floodgate's `config.yml`. See [Plugin Integration](Integration#geyser--floodgate).
 
 #### Mention Notification
 
@@ -201,7 +216,7 @@ mentions:
 
 PlaceholderAPI placeholders are resolved for the player **who sent** the mention, so `%player_name%` is the sender's name. A new boss bar replaces the one still on screen instead of stacking.
 
-> In `1.6.6`, `{player}` is **not** replaced in `mention-message`, even though the comments in the default `config.yml` use it. Use `%player_name%` instead.
+> In `1.6.6` and `1.6.7`, `{player}` is **not** replaced in `mention-message`, even though the comments in the default `config.yml` use it. Use `%player_name%` instead.
 
 ## 📡 Chat Channels Configuration
 
@@ -497,6 +512,8 @@ roleplay-commands:
 - `{message}` - Message content (for /me)
 - `{number}` - Rolled number (for /roll)
 
+Since `1.6.7`, `/me` messages go through [chat moderation](Moderation), are hidden from players who ignore the sender, and follow the same [formatting permissions](#formatting-in-player-messages) as chat. Before, any player could use colors and MiniMessage tags in `/me`.
+
 ## 💡 Hover Text Configuration
 
 ```yaml
@@ -517,202 +534,11 @@ hover-text:
 
 `hover-text.click-command` is a suggested command, not an automatically executed command. PlaceholderAPI resolves the template for the player whose name was clicked. Keep the trailing space when preparing a private message; set `click-command: ""` to disable clicking. The hover feature must be enabled and have non-empty hover text.
 
-## 🛡️ Content Filtering Configuration
+## 🛡️ Chat Moderation
 
-Since `1.6.6` the filters also check private messages sent with `/msg` and `/reply`. Console messages are never filtered.
+Since `1.6.7` the chat filters (banned words, caps, advertising, spam) are configured in `plugins/nonchat/moderation.yml`, not in `config.yml`. Every rule can escalate through sanction tiers, for example warn, then kick, then ban. Old `banned-words`, `caps-filter`, `anti-ad` and `anti-spam` sections are moved there automatically on the first start of `1.6.7`.
 
-### Shared Filter Options
-
-Since `1.6.6` every filter (banned words, caps, anti-ad, and each anti-spam detector) has the same set of response options:
-
-| Option | Type | Description |
-|--------|------|-------------|
-| `enabled` | boolean | Turn the detection on or off |
-| `message` | string | Warning sent to the player. `""` disables it, `"@language"` uses the text from the language file |
-| `notify-message` | string | Text sent to staff and/or console. `""` disables all notifications, `"@language"` uses the language file |
-| `console-notify` | boolean | Log `notify-message` to the console. Works on its own, without `notify-staff` |
-| `actions` | list | What to do: `block`, `notify-staff`, and/or console commands (without `/`) |
-
-**Actions:**
-- `block` - the message is not sent. **Without `block`, the violation is reported, but the message goes through** (warn-only mode)
-- `notify-staff` - send `notify-message` to players with the filter's notify permission. Operators always receive it
-- Anything else is run as a console command, e.g. `mute %player_name% 10m`
-
-**Placeholders:**
-- In `message` and `notify-message`: `{player}`, `%player_name%`, `%player_uuid%`, `{message}` / `%message%` (the flagged text), and PlaceholderAPI
-- In commands: `{player}`, `%player_name%`, `%player_uuid%` and PlaceholderAPI. The chat message itself is **never** put into commands, so players can't inject commands through chat
-
-| Filter | Bypass permission | Notify permission | `@language` keys (`message` / `notify-message`) |
-|--------|-------------------|-------------------|-------------------|
-| `banned-words` | `nonchat.antiblockedwords` | `nonchat.wordblocker.notify` | - / `banned-words-detected` |
-| `caps-filter` | `nonchat.caps.bypass` | `nonchat.caps.notify` | `caps-filter` / - |
-| `anti-ad` | `nonchat.ad.bypass` | `nonchat.ad.notify` | `blocked-words` / - |
-| `anti-spam.*` | `nonchat.spam.bypass` | `nonchat.spam.notify` | - / `spam-detected-<type>` |
-
-`nonchat.caps.bypass` is not declared in `plugin.yml`, so it isn't part of `nonchat.*`. Grant it directly if needed.
-
-> In `1.6.6`, don't set `anti-ad.notify-message` to `"@language"`: anti-ad has no language key for it, so staff would see the literal text `@language`. Write the template directly, as in the default config.
-
-### Upgrading filter settings from 1.6.5
-
-On the first start of `1.6.6`, old settings are moved to the new format automatically:
-- `anti-ad.staff-notify` and `anti-ad.punish-command` become entries in `anti-ad.actions` (`block`, `notify-staff`, your punish command). `staff-notify` also sets `anti-ad.console-notify`
-- The old shared `anti-spam.console-notify` is copied into `repetitive`, `similar` and `flood`
-
-The old keys stay in the file, but only `actions` and `console-notify` are used afterwards.
-
-### Word Filter
-
-```yaml
-banned-words:
-  enabled: true
-  message: "&#ff0000You are not allowed to use this word!"
-  notify-message: "@language"
-  console-notify: true
-  actions:
-    - block
-    - notify-staff
-
-  # Simple text matching (case-insensitive)
-  words:
-    - "spam"
-    - "badword"
-    - "anotherbadword"
-    - "плохой"
-
-  # Match banned words only as whole words ("ass" won't match "class")
-  whole-words: false
-
-  # Words that are allowed even though they contain a banned word
-  exceptions: []
-
-  # Regex patterns for advanced filtering (case-insensitive)
-  patterns:
-    - '.*\btest\b.*'      # any message containing the word "test"
-    - '.*\d{4,}.*'        # 4 or more consecutive digits
-```
-
-| Option | Type | Description | Default |
-|--------|------|-------------|---------|
-| `words` | list | Words that are blocked (case-insensitive) | |
-| `whole-words` | boolean | `true`: words match only as whole words. `false`: they match anywhere inside a word | `false` |
-| `exceptions` | list | Words that are always allowed, e.g. `class` when `ass` is banned. Matched as part of a word, case-insensitive. Apply to `words` only, not to `patterns` | `[]` |
-| `patterns` | list | Regex patterns that match the whole message | |
-
-`whole-words` and `exceptions` were added in `1.6.6`. Changes to `words`, `patterns` and `exceptions` apply after `/nonchat reload`.
-
-### Caps Filter
-
-```yaml
-caps-filter:
-  enabled: true
-  message: "@language"
-  notify-message: "&c{player} used excessive caps: {message}"
-  console-notify: false
-  actions:
-    - block
-  max-caps-percentage: 70  # Maximum percentage of capital letters
-  min-length: 4            # Minimum message length to check
-```
-
-Player mentions and color codes are not counted. The language-file warning supports `{percentage}`. To notify staff, add `notify-staff` to `actions`.
-
-### Anti-Advertisement System
-
-```yaml
-anti-ad:
-  enabled: true
-  message: "@language"
-  notify-message: '&#FFAFFB[nonchat] &f%player_name% posted advertisement: &#ff0000{message}'
-  console-notify: true
-  actions:
-    - block
-    - notify-staff
-    - "ban %player_name% advertising"
-
-  sensitivity: 0.7
-  whitelisted-urls:
-    - "discord.gg/NAWsxe3J3R"
-  update-tld-list: true
-  tld-list-url: "https://data.iana.org/TLD/tlds-alpha-by-domain.txt"
-```
-
-| Option | Type | Description | Default |
-|--------|------|-------------|---------|
-| `sensitivity` | number | How strict detection is; see the table below | `0.7` |
-| `whitelisted-urls` | list | Allowed domains and links; see below | |
-| `update-tld-list` | boolean | Download a fresh list of domain endings (`.com`, `.net`, ...) on startup and on `/nonchat reload` | `true` |
-| `tld-list-url` | string | Where to download it from. Any copy of the official IANA `tlds-alpha-by-domain.txt` works | IANA |
-
-**Sensitivity levels:**
-
-| Value | What is detected |
-|-------|------------------|
-| `0.0`-`0.24` | Only links with `http://` / `https://` |
-| `0.25`-`0.49` | Also bare domains (`play.example.net`) and IP addresses |
-| `0.5`+ | Also common advertising phrases |
-
-Version numbers like `1.21.6` are not treated as IP addresses or domains.
-
-**Whitelist rules** (since `1.6.6`):
-- `example.com` allows the domain **and all its subdomains** (`mc.example.com`)
-- `*.example.com` allows only subdomains
-- A link with a path (`discord.gg/NAWsxe3J3R`) allows only that exact link
-
-**Domain list:** the download runs in the background and never slows chat down. Until it finishes, or if it fails, the list built into the plugin is used, so the filter also works offline. Set `update-tld-list: false` to never connect to the network.
-
-### Anti-Spam System
-
-```yaml
-anti-spam:
-  enabled: true
-
-  # Exact duplicate messages
-  repetitive:
-    enabled: true
-    message: "&cPlease do not send the same message repeatedly!"
-    notify-message: "@language"
-    console-notify: true
-    actions:
-      - block
-      - notify-staff
-    threshold: 3       # Max identical messages within the window
-    time-window: 10    # Seconds
-
-  # Similar messages, ignoring mentions and formatting
-  similar:
-    enabled: true
-    message: "&cPlease do not send similar messages repeatedly!"
-    notify-message: "@language"
-    console-notify: true
-    actions:
-      - block
-      - notify-staff
-    threshold: 0.85    # Similarity from 0.0 to 1.0
-    time-window: 30
-
-  # Too many messages in a short time
-  flood:
-    enabled: true
-    message: "&cYou are sending messages too quickly! Please slow down."
-    notify-message: "@language"
-    console-notify: true
-    actions:
-      - block
-      - notify-staff
-      - "tell %player_name% Slow down!"
-    max-messages: 5
-    time-window: 5
-```
-
-| Option | Type | Description |
-|--------|------|-------------|
-| `enabled` | boolean | Turn the whole anti-spam system on or off |
-| `repetitive.threshold` | number | Max identical messages within `time-window` seconds |
-| `similar.threshold` | number | How similar messages must be to count (`0.0`-`1.0`, higher = closer match) |
-| `flood.max-messages` | number | Max messages within `time-window` seconds |
-
-Each detector also has the [shared filter options](#shared-filter-options).
+See [Chat Moderation](Moderation) for all options, tiers, strikes and the upgrade notes.
 
 ## 🎨 Color Codes and Formatting
 
@@ -758,6 +584,22 @@ format: "§lBold §oItalic §nUnderlined §mStrikethrough §kObfuscated"
 | §e | Yellow | | |
 | §f | White | | |
 
+### Formatting in Player Messages
+
+The formats above are written by you, so every color and MiniMessage tag works in them. Text typed **by players** is limited:
+
+| Permission | What the player can use in chat, `/msg`, `/reply` and `/me` |
+|------------|-------------------------------------------------------------|
+| none | No formatting. Codes and tags are removed |
+| `nonchat.color` | Colors, HEX, gradients, rainbow, transitions, bold/italic/underline/strikethrough/obfuscated, reset |
+| `nonchat.color` + `nonchat.format.click` | Also `<click:...>` |
+| `nonchat.color` + `nonchat.format.hover` | Also `<hover:...>` |
+| `nonchat.color` + `nonchat.format.insertion` | Also `<insert:...>` |
+
+The `nonchat.format.*` permissions were added in `1.6.7` (default: op) and only work together with `nonchat.color`. Other MiniMessage tags, such as `<font>`, `<key>` or `<lang>`, are never parsed in player messages. Before `1.6.7`, `nonchat.color` allowed every tag, including click events that run commands.
+
+Links that players type are still made clickable by the plugin itself. Since `1.6.7` text that only looks like a link but has no valid host is shown as plain text instead.
+
 ## 🔧 Advanced Configuration
 
 ### Channel Management Commands
@@ -765,3 +607,4 @@ format: "§lBold §oItalic §nUnderlined §mStrikethrough §kObfuscated"
 You can create and manage channels using in-game commands:
 [Channels configuration](Channels)
 [Death messages configuration](DeathMessages)
+[Moderation configuration](Moderation)

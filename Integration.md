@@ -1,10 +1,10 @@
 # Plugin Integration
 
-This page describes server-plugin integrations for nonchat **1.6.6**. For Java dependencies, channel hooks, and Bukkit events, see [Developer API](API).
+This page describes server-plugin integrations for nonchat **1.6.7**. For Java dependencies, channel hooks, and Bukkit events, see [Developer API](API).
 
 ## Dependencies at a glance
 
-The current [`plugin.yml`](https://github.com/utophii/nonchat/blob/96f04c6/plugin/src/main/resources/plugin.yml) declares:
+The current [`plugin.yml`](https://github.com/utophii/nonchat/blob/439c77e/plugin/src/main/resources/plugin.yml) declares:
 
 | Plugin | Required? | Purpose |
 |---|---|---|
@@ -150,6 +150,23 @@ integrations:
 
 On startup the console shows `ChatColor integration enabled`. If another plugin named `ChatColor` is installed, nonchat prints a warning and uses normal chat colors.
 
+## Geyser / Floodgate
+
+nonchat has no Floodgate dependency, but since `1.6.7` it understands the name prefix that Floodgate gives Bedrock players (for example `.Steve`). Set it in nonchat's `config.yml`:
+
+```yaml
+mentions:
+  # Same value as "username-prefix" in Floodgate's config.yml ("." by default)
+  bedrock-prefix: "."
+```
+
+- `@.Steve` mentions the Bedrock player `.Steve`, with the usual coloring, sound and notification
+- With `mentions.allow-without-at: true`, typing `.Steve` works too
+- Mentions of online Bedrock players are not mistaken for advertising
+- Use `""` if Floodgate is set up without a prefix, and run `/nonchat reload` after a change
+
+Before `1.6.7`, names with a prefix could not be mentioned, because the `.` was not treated as part of the name.
+
 ## Hover text and click actions
 
 ```yaml
@@ -171,6 +188,7 @@ hover-text:
 - **Missing balance:** check Vault, the economy provider, and the Vault expansion.
 - **Discord routing is wrong:** mapping keys must match nonchat channel IDs, not display names; review DiscordSRV logs and permissions.
 - **Discord messages appear twice in game:** fixed in `1.6.6`; update nonchat. DiscordSRV now delivers Discord-to-Minecraft messages alone.
+- **Bedrock players can't be mentioned:** check that `mentions.bedrock-prefix` matches Floodgate's `username-prefix`, and run `/nonchat reload`.
 - **ChatColor selection is not applied:** check `integrations.chatcolor.enabled`, ChatColor's `settings.apply-to-message`, and the startup log line `ChatColor integration enabled`.
 - **Java integration does not trigger:** see [API](API), especially the channel-event limitation and `provided`/`compileOnly` requirement.
 

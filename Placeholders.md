@@ -22,7 +22,7 @@ nonchat registers its own PlaceholderAPI expansion with the following placeholde
 - `%nonchat_msg_enabled%` - Whether the player has private messages turned on
 - `%nonchat_ignored%` - Whether the player is ignoring anyone
 - `%nonchat_bubble_enabled%` - Whether chat bubbles are enabled
-- `%nonchat_caps_filter_enabled%` - Whether the caps filter is enabled
+- `%nonchat_caps_filter_enabled%` - Whether the caps filter is enabled (`caps.enabled` in `moderation.yml` since `1.6.7`)
 
 Their output text is customizable in the language files under `placeholders.*`:
 

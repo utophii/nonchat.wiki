@@ -304,6 +304,8 @@ Notes:
 /channel edit trade enabled:false
 ```
 
+Since `1.6.7` changes made with `/channel edit` or `/nonchat reload` apply at once to players who are already in the channel, including its format, permissions, radius, cooldown and enabled state. Players whose channel was deleted or removed from `config.yml` are moved to the default channel.
+
 #### Delete Channel
 ```bash
 /channel delete <channel_id>

@@ -33,7 +33,7 @@ format: "§7(§6G§7)§r %luckperms_prefix% §f%player_name%§r %luckperms_suffi
 
 ## 💬 Private Messaging System
 
-Chat filters (banned words, caps, ads, spam) also check private messages. For custom PM moderation, see [Developer API](API).
+[Chat moderation](Moderation) (banned words, caps, ads, spam) also checks private messages. For custom PM moderation, see [Developer API](API).
 
 ### Features
 - One-on-one private conversations
@@ -144,11 +144,22 @@ mentions:
   allow-without-at: false
 ```
 
+### Bedrock Players
+Since `1.6.7`, names of Bedrock players with a Floodgate/Geyser prefix (such as
+`.Steve`) can be mentioned too, with `@.Steve` or, with `allow-without-at`, `.Steve`.
+Set `mentions.bedrock-prefix` to Floodgate's `username-prefix` (`"."` by default):
+
+```yaml
+mentions:
+  bedrock-prefix: "."
+```
+
 ### Configuration
 ```yaml
 mentions:
   enabled: true
   allow-without-at: false
+  bedrock-prefix: "."
   # message:, actionbar:, title: or bossbar: - or "" to show nothing
   mention-message: "message:&#ffffffYou were mentioned in chat by &#84FFB8%player_name%!"
 
@@ -228,106 +239,37 @@ broadcast:
 /bc <message>         # Alias for broadcast
 ```
 
-## 🛡️ Content Filtering
+## 🛡️ Chat Moderation
 
-All filters check public chat and private messages (`/msg`, `/reply`). Every filter works the same way:
+Since `1.6.7` all filters are configured in `plugins/nonchat/moderation.yml` and share one strike system. They check public chat, private messages (`/msg`, `/reply`) and `/me`.
 
-```yaml
-<filter>:
-  enabled: true
-  message: "..."          # Warning for the player ("" = none, "@language" = language file)
-  notify-message: "..."   # Text for staff/console ("" = none)
-  console-notify: true    # Also log to console
-  actions:
-    - block               # Stop the message (remove for warn-only mode)
-    - notify-staff        # Notify staff with the filter's notify permission
-    - "mute %player_name% 10m"  # Any console command
-```
+- **Banned words** - word lists with whole-word matching and exceptions, plus regex patterns
+- **Caps** - limits the share of capital letters (mentions and color codes are not counted)
+- **Advertising** - links, server addresses and ad phrases, with a domain whitelist. Version numbers like `1.21.6` are not mistaken for addresses
+- **Spam** - repeated messages, similar messages and flooding, each checked on its own
 
-The chat message itself is never put into commands, so players can't inject
-commands through chat. See [Configuration](Configuration) for all options.
-
-### Word Filter
-Blocks inappropriate words and phrases:
+Every violation gives the player a strike. **Sanction tiers** decide what happens as strikes add up, and strikes reset after a quiet period:
 
 ```yaml
-banned-words:
+advertising:
   enabled: true
-  words:
-    - "spam"
-    - "badword"
-  whole-words: false   # true: "ass" no longer matches "class"
-  exceptions:          # Always allowed, even if they contain a banned word
-    - "class"
-  patterns:
-    - '.*\btest\b.*'
+  block: true            # false = only report, the message is sent
+  message: "&cAdvertising is not allowed!"
+  tiers:
+    - strikes: 1         # 1st violation: warning and staff notification
+      expire: 1h
+      actions: [notify-staff]
+    - strikes: 3         # 3rd violation: kick
+      expire: 1d
+      actions: ["kick %player_name% Advertising"]
+    - strikes: 5         # 5th violation: ban
+      expire: 7d
+      actions: ["ban %player_name% Advertising"]
 ```
 
-### Caps Filter
-Prevents excessive capitalization. Player mentions are not counted:
+Strikes are kept in `strikes.yml` across restarts. Each kind of violation (banned words, caps, advertising, and each spam check) has its own strikes. The chat message itself is never put into commands, so players can't inject commands through chat.
 
-```yaml
-caps-filter:
-  enabled: true
-  max-caps-percentage: 70  # Max % of capital letters
-  min-length: 4            # Minimum message length to check
-```
-
-### Anti-Advertisement System
-Detects links, server addresses and advertising phrases:
-
-```yaml
-anti-ad:
-  enabled: true
-  sensitivity: 0.7        # 0.0-0.24: links only, 0.25+: domains/IPs, 0.5+: ad phrases
-  whitelisted-urls:
-    - "example.com"            # The domain and all its subdomains
-    - "discord.gg/NAWsxe3J3R"  # Only this exact link
-  update-tld-list: true   # Keep the list of domain endings up to date
-  actions:
-    - block
-    - notify-staff
-    - "ban %player_name% advertising"
-```
-
-Version numbers like `1.21.6` are not mistaken for server addresses. The list of
-domain endings (`.com`, `.net`, ...) is refreshed in the background, and the
-built-in copy is used offline.
-
-### Anti-Spam System
-Three detectors, each with its own settings and actions:
-
-```yaml
-anti-spam:
-  enabled: true
-  
-  # Exact duplicate messages
-  repetitive:
-    enabled: true
-    threshold: 3          # Max identical messages
-    time-window: 10       # Time window in seconds
-    actions:
-      - block
-      - notify-staff
-  
-  # Similar messages, ignoring mentions and formatting
-  similar:
-    enabled: true
-    threshold: 0.85       # Similarity threshold
-    time-window: 30
-    actions:
-      - block
-      - notify-staff
-  
-  # Too many messages in a short time
-  flood:
-    enabled: true
-    max-messages: 5       # Max messages per time window
-    time-window: 5
-    actions:
-      - block
-      - notify-staff
-```
+See [Chat Moderation](Moderation) for all options and for upgrading from `1.6.6`.
 
 ## 🎭 Roleplay Commands
 
@@ -342,6 +284,8 @@ roleplay-commands:
 ```
 
 **Usage:** `/me waves hello` → `*PlayerName: waves hello`
+
+Since `1.6.7`, `/me` goes through [chat moderation](Moderation), is not shown to players who ignore the sender, and uses the sender's [formatting permissions](Configuration#formatting-in-player-messages).
 
 ### /roll Command
 Roll dice for roleplay scenarios:
@@ -499,7 +443,7 @@ message-delivery:
 | **Multi-Channel System** | Support for multiple chat channels with different formats | ✅ |
 | **Multi-World Channels** | Per-world radii and shared cross-world channels | ✅ |
 | **Interactive Elements** | Dynamic placeholders and hover text | ✅ |
-| **Content Moderation** | Advanced filtering and anti-advertisement | ✅ |
+| **Content Moderation** | Filters with escalating sanction tiers and saved strikes | ✅ |
 | **Roleplay Support** | /me and /roll commands for RP servers | ✅ |
 | **Staff Tools** | Spy mode, staff chat, and moderation features | ✅ |
 | **Persistent Ignore Lists** | Ignore data stored by UUID in `ignore.yml` | ✅ |
@@ -516,6 +460,7 @@ message-delivery:
 - [Configuration](Configuration) - Detailed configuration options
 - [Commands & Permissions](Commands) - Complete command reference
 - [Chat Channels](Channels) - Channel system documentation
+- [Chat Moderation](Moderation) - Filters, sanction tiers and strikes
 - [Interactive Placeholders](Placeholders) - Placeholder system details
 
 <div align="center">

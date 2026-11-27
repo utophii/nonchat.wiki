@@ -2,7 +2,7 @@
 
 Integrate your plugin with nonchat channels, message processing, private messages, and broadcasts.
 
-> **Version scope:** verified against nonchat **1.6.6**, source commit [`96f04c6`](https://github.com/utophii/nonchat/tree/96f04c6). This page distinguishes callable hooks from interfaces that are declared but not connected to the delivery pipeline.
+> **Version scope:** verified against nonchat **1.6.7**, source commit [`439c77e`](https://github.com/utophii/nonchat/tree/439c77e). This page distinguishes callable hooks from interfaces that are declared but not connected to the delivery pipeline.
 
 ## Choose an integration point
 
@@ -15,7 +15,7 @@ Integrate your plugin with nonchat channels, message processing, private message
 | Observe a delivered private message | `NonchatPrivateMessageSentEvent` |
 | Edit, cancel, or change recipients of a broadcast | `NonchatBroadcastEvent` |
 | Add a Java-backed interactive placeholder | `InteractivePlaceholder` plus the **core** placeholder manager |
-| Listen for channel-message events | **Not connected in 1.6.6**; use filters/processors instead |
+| Listen for channel-message events | **Not connected in 1.6.7**, use filters/processors instead |
 
 API packages are `com.nonxedy.nonchat.api` and `com.nonxedy.nonchat.api.event`. Ordinary channel hooks and event listeners do not need a dependency on implementation classes from `nonchat-core`.
 
@@ -24,7 +24,7 @@ API packages are `com.nonxedy.nonchat.api` and `com.nonxedy.nonchat.api.event`. 
 The repository contains a separate `api` module with Maven coordinates:
 
 ```text
-com.nonxedy.nonchat:nonchat-api:1.6.6
+com.nonxedy.nonchat:nonchat-api:1.6.7
 ```
 
 These coordinates identify the module; they are **not a claim that it is published to Maven Central or JitPack**. The repository does not configure a public API deployment. Use a locally built API JAR or an artifact hosted in your own Maven repository.
@@ -36,11 +36,11 @@ Use Maven and a suitable JDK (the project's CI uses JDK 25; the shared Java sour
 ```bash
 git clone https://github.com/utophii/nonchat.git
 cd nonchat
-git checkout 96f04c6
+git checkout 439c77e
 mvn -B -ntp -pl api -am clean package
 ```
 
-The artifact is `api/target/nonchat-api-1.6.6.jar`. This builds the API and its parent, not the complete server plugin.
+The artifact is `api/target/nonchat-api-1.6.7.jar`. This builds the API and its parent, not the complete server plugin.
 
 ### Maven
 
@@ -52,13 +52,13 @@ cat > nonchat-api-local.pom.xml <<'EOF'
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.nonxedy.nonchat</groupId>
   <artifactId>nonchat-api</artifactId>
-  <version>1.6.6</version>
+  <version>1.6.7</version>
   <packaging>jar</packaging>
 </project>
 EOF
 
 mvn org.apache.maven.plugins:maven-install-plugin:3.1.4:install-file \
-  -Dfile=api/target/nonchat-api-1.6.6.jar \
+  -Dfile=api/target/nonchat-api-1.6.7.jar \
   -DpomFile=nonchat-api-local.pom.xml
 ```
 
@@ -68,7 +68,7 @@ In your plugin's `pom.xml`:
 <dependency>
     <groupId>com.nonxedy.nonchat</groupId>
     <artifactId>nonchat-api</artifactId>
-    <version>1.6.6</version>
+    <version>1.6.7</version>
     <scope>provided</scope>
 </dependency>
 ```
@@ -81,7 +81,7 @@ Copy the built JAR into your plugin project's `libs` directory:
 
 ```kotlin
 dependencies {
-    compileOnly(files("libs/nonchat-api-1.6.6.jar"))
+    compileOnly(files("libs/nonchat-api-1.6.7.jar"))
     // Keep your existing compileOnly Paper API dependency too.
 }
 ```
@@ -255,15 +255,15 @@ The `chatextension.*` permission nodes above are illustrative permissions owned 
 
 `processMessage(Player, String, String channelId)` and `shouldFilterMessage(Player, String, String channelId)` are also public, but only run the registered processor/filter lists. They do not perform permission checks, built-in moderation, routing, or delivery.
 
-### Actual channel pipeline in 1.6.6
+### Actual channel pipeline in 1.6.7
 
-1. Basic validation and built-in word/caps/spam/advertisement checks; player formatting permissions.
+1. Basic validation and built-in [moderation](Moderation) (word/caps/spam/advertisement rules from `moderation.yml`, including strikes and tier actions). Player formatting permissions.
 2. Resolve the channel and remove the routing prefix.
 3. Validate channel access, length, and cooldown; record the cooldown.
 4. Run registered API filters, then processors.
 5. Apply mention coloring/notifications (when `mentions.enabled`), format (including the optional ChatColor selection on the message body), deliver, and create eligible chat bubbles.
 
-A filter/processor cancellation happens **after** cooldown recording. Text returned by processors is not run back through the preceding moderation and length checks. Keep transformations bounded and do not introduce untrusted formatting or prohibited content.
+Built-in moderation runs **before** your filters. A message it blocks never reaches them, and a strike given by moderation stays even if your filter cancels the message later. A filter/processor cancellation happens **after** cooldown recording. Text returned by processors is not run back through the preceding moderation and length checks. Keep transformations bounded and do not introduce untrusted formatting or prohibited content.
 
 These hooks apply to channel chat, **not** private messages, `/broadcast`, `/me`, or `/roll`.
 
@@ -271,7 +271,7 @@ These hooks apply to channel chat, **not** private messages, `/broadcast`, `/me`
 
 Register listeners with Bukkit's plugin manager. All four event classes are in `com.nonxedy.nonchat.api.event` and are declared as synchronous events.
 
-| Event | Fired in 1.6.6? | Mutable / cancellable |
+| Event | Fired in 1.6.7? | Mutable / cancellable |
 |---|---|---|
 | `NonchatPrivateMessageEvent` | Yes, from `MessageManager` before delivery | `setMessage(String)`, `setReceiver(Player)`, `setCancelled(boolean)` |
 | `NonchatPrivateMessageSentEvent` | Yes, after PM delivery, spy handling, and reply-target updates | Read-only; not cancellable |
@@ -284,9 +284,9 @@ Both PM events expose `getSender()` (`CommandSender`, possibly console), `getRec
 
 The pre-delivery event fires after the `private-chat.enabled` check and the original recipient's availability, `/msgtoggle` (sender and receiver, unless the sender has `nonchat.msgtoggle.bypass`), world-scope, and ignore checks. Cancellation prevents delivery, spy notification, and reply-target updates. Text edits happen before color stripping and formatting. The sent event exposes the post-color-permission message text, not the final formatted Adventure components; it records the server-side send, not client acknowledgement.
 
-**Recipient-redirection warning:** after `setReceiver()`, 1.6.6 rechecks whether the replacement recipient is online, but does not repeat ignore, world-scope, or `/msgtoggle` checks. Avoid redirecting a private message unless your integration explicitly enforces those restrictions for the new recipient.
+**Recipient-redirection warning:** after `setReceiver()`, 1.6.7 rechecks whether the replacement recipient is online, but does not repeat ignore, world-scope, or `/msgtoggle` checks. Avoid redirecting a private message unless your integration explicitly enforces those restrictions for the new recipient.
 
-**Built-in moderation:** since 1.6.6, player-sent private messages run through the built-in word, caps, spam, and advertisement filters **after** `NonchatPrivateMessageEvent`, on the (possibly edited) message text. A filter block happens after your listener ran, so a non-cancelled pre-delivery event does not guarantee delivery; use `NonchatPrivateMessageSentEvent` to observe actual delivery. Console senders are not filtered. Registered channel `MessageFilter`/`MessageProcessor` hooks still do not apply to private messages.
+**Built-in moderation:** since 1.6.6, player-sent private messages run through the built-in word, caps, spam, and advertisement filters **after** `NonchatPrivateMessageEvent`, on the (possibly edited) message text. A filter block (and, since 1.6.7, the strike and tier actions of a violation) happens after your listener ran, so a non-cancelled pre-delivery event does not guarantee delivery. Use `NonchatPrivateMessageSentEvent` to observe actual delivery. Console senders are not filtered. Registered channel `MessageFilter`/`MessageProcessor` hooks still do not apply to private messages.
 
 ### Broadcasts
 
@@ -296,7 +296,7 @@ Recipient removal controls player delivery, **not console output**. Manual broad
 
 ### Channel event limitation
 
-`NonchatChannelMessageEvent` declares `getPlayer()`, `getChannel()`, `getMessage()`, `setMessage(String)`, `getRecipients()`, and cancellation. However, the 1.6.6 implementation does not construct/fire it in `ChatManager`. Use `MessageFilter` / `MessageProcessor` for working channel hooks. The existence of the event class or its Javadoc is not a guarantee that it is emitted.
+`NonchatChannelMessageEvent` declares `getPlayer()`, `getChannel()`, `getMessage()`, `setMessage(String)`, `getRecipients()`, and cancellation. However, the 1.6.7 implementation does not construct/fire it in `ChatManager`. Use `MessageFilter` / `MessageProcessor` for working channel hooks. The existence of the event class or its Javadoc is not a guarantee that it is emitted.
 
 Calling `Bukkit.getPluginManager().callEvent(...)` yourself only notifies listeners; it does **not** make nonchat send a message.
 
@@ -334,7 +334,7 @@ if (nonchat.getPlaceholderManager().getPlaceholder(placeholder.getPlaceholder())
 }
 ```
 
-This is a registration sketch, not a complete class. The placeholder implementation must supply all interface methods. If compiling against a locally built complete JAR, build it with `mvn -B -ntp clean verify -pl plugin -am`; its path is `plugin/target/nonchat-1.6.6.jar`.
+This is a registration sketch, not a complete class. The placeholder implementation must supply all interface methods. If compiling against a locally built complete JAR, build it with `mvn -B -ntp clean verify -pl plugin -am`. Its path is `plugin/target/nonchat-1.6.7.jar`.
 
 Use a unique key: registering an existing name replaces the previous entry. `/nonchat reload` clears and rebuilds the placeholder registry from configuration, so Java registrations must be restored explicitly by your integration. There is no dedicated reload event in this API. Do not promise automatic re-registration based on an event that does not exist.
 
@@ -348,8 +348,8 @@ Use a unique key: registering an existing name replaces the previous entry. `/no
 
 ## Sources and related pages
 
-- [API module and exact method signatures](https://github.com/utophii/nonchat/tree/96f04c6/api/src/main/java/com/nonxedy/nonchat/api)
-- [Channel pipeline](https://github.com/utophii/nonchat/blob/96f04c6/core/src/main/java/com/nonxedy/nonchat/core/ChatManager.java)
-- [Private-message pipeline](https://github.com/utophii/nonchat/blob/96f04c6/core/src/main/java/com/nonxedy/nonchat/core/MessageManager.java)
-- [Placeholder manager](https://github.com/utophii/nonchat/blob/96f04c6/core/src/main/java/com/nonxedy/nonchat/util/InteractivePlaceholderManager.java)
+- [API module and exact method signatures](https://github.com/utophii/nonchat/tree/439c77e/api/src/main/java/com/nonxedy/nonchat/api)
+- [Channel pipeline](https://github.com/utophii/nonchat/blob/439c77e/core/src/main/java/com/nonxedy/nonchat/core/ChatManager.java)
+- [Private-message pipeline](https://github.com/utophii/nonchat/blob/439c77e/core/src/main/java/com/nonxedy/nonchat/core/MessageManager.java)
+- [Placeholder manager](https://github.com/utophii/nonchat/blob/439c77e/core/src/main/java/com/nonxedy/nonchat/util/InteractivePlaceholderManager.java)
 - [Plugin integration](Integration) · [Channels](Channels) · [Configuration](Configuration)

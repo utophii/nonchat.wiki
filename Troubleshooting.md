@@ -168,7 +168,7 @@ mentions:
 1. Check that `mentions.enabled` is `true`
 2. Since 1.6.6, the text is set in `mentions.mention-message` in `config.yml`, not in the `mentioned` language key
 3. The value must start with `message:`, `actionbar:`, `title:` or `bossbar:`. An empty value or `none` shows nothing
-4. Use `%player_name%` for the sender's name. `{player}` is not replaced in 1.6.6
+4. Use `%player_name%` for the sender's name. `{player}` is not replaced (1.6.6 and 1.6.7)
 
 ```yaml
 mentions:
@@ -226,6 +226,11 @@ mentions:
 1. Check channel ID format (only lowercase letters, numbers, hyphens)
 2. Ensure channel doesn't already exist
 3. Verify you have admin permission: `nonchat.admin.channel.create`
+
+#### Players Keep Old Channel Settings
+**Symptom:** After `/nonchat reload` or `/channel edit`, players who switched to a channel still get its old format, permissions or radius
+
+**Solution:** Fixed in 1.6.7, update nonchat. The current settings now apply at once, and players whose channel was deleted are moved to the default channel.
 
 ## 💡 Interactive Placeholders Not Working
 
@@ -338,13 +343,33 @@ groups:
 
 ## 🛡️ Content Filtering Issues
 
+Since `1.6.7` all filter settings are in `plugins/nonchat/moderation.yml`. See [Chat Moderation](Moderation) for the full reference.
+
 ### Symptoms
 - Words being blocked incorrectly
 - Ads not being detected
 - False positives in filtering
 - Filter not working at all
+- Players punished too early, too late, or not at all
 
 ### Common Causes & Solutions
+
+#### Filter Settings Missing From config.yml
+**Symptom:** After updating to 1.6.7, `banned-words`, `caps-filter`, `anti-ad` and `anti-spam` are gone from `config.yml`
+
+**Solution:** This is expected. They were moved to `moderation.yml` on the first start, and the old file was saved as `plugins/nonchat/config.yml.pre-moderation.bak`. Edit `moderation.yml` from now on. Settings added back to `config.yml` are not read. See [Upgrading from 1.6.6](Moderation#-upgrading-from-166).
+
+#### Staff Notifications Show `{player}`
+**Symptom:** Notifications or commands contain the literal text `{player}`
+
+**Solution:** Since 1.6.7, `{player}` is not replaced in `moderation.yml`. Migrated files often have it, because the old language texts and the old caps default used it. Replace it with `%player_name%`, which needs the PlaceholderAPI `Player` expansion:
+```yaml
+banned-words:
+  notify-message: "&#FFAFFB[nonchat] &f%player_name% sent banned words: &#ff0000{message}"
+```
+
+#### Notifications Show `@language`
+**Solution:** `"@language"` is not supported in `moderation.yml`. Write the text directly.
 
 #### Word Filter Too Strict
 **Symptom:** Legitimate words being blocked
@@ -368,53 +393,83 @@ banned-words:
 
 ```
 
-#### Anti-Ad False Positives
+#### Ad Filter False Positives
 **Symptom:** Normal messages being flagged as ads
 
 **Solution:**
 Adjust sensitivity and whitelist legitimate URLs:
 ```yaml
-anti-ad:
+advertising:
   enabled: true
-  sensitivity: 0.4        # Below 0.5: no ad-phrase checks; below 0.25: only http(s) links
+  sensitivity: 0.4        # Below 0.5: no ad-phrase checks, below 0.25: only http(s) links
   whitelisted-urls:
     - "discord.gg/NAWsxe3J3R"  # Only this exact link
     - "yourserver.com"         # Also allows play.yourserver.com
     - "legitimate-site.com"
 ```
 
-Version numbers such as `1.21.6` are no longer flagged as IP addresses.
+Version numbers such as `1.21.6` are not flagged as IP addresses.
 
-#### Filters Check Private Messages
-**Symptom:** After updating to 1.6.6, `/msg` and `/reply` are blocked by banned words, caps, anti-ad, or anti-spam
+#### Players Banned for a Single Ad
+**Symptom:** A player is banned the first time they post a link
 
-**Solution:** This is expected: since 1.6.6, player private messages go through the same filters as public chat. Give trusted players the bypass permissions (`nonchat.antiblockedwords`, `nonchat.caps.bypass`, `nonchat.ad.bypass`, `nonchat.spam.bypass`) or adjust the filter settings.
+**Solution:** The default `advertising` tier runs `ban %player_name% advertising` at the first strike. Change the tier, or add lighter tiers before it:
+```yaml
+advertising:
+  tiers:
+    - strikes: 1
+      expire: 1h
+      actions: [notify-staff]
+    - strikes: 3
+      expire: 1d
+      actions: [notify-staff, "ban %player_name% advertising"]
+```
+
+#### Filters Check Private Messages and /me
+**Symptom:** `/msg`, `/reply` or `/me` are blocked by banned words, caps, advertising, or spam
+
+**Solution:** This is expected: player private messages go through the same filters as public chat since 1.6.6, and `/me` since 1.6.7. Give trusted players the bypass permissions (`nonchat.antiblockedwords`, `nonchat.caps.bypass`, `nonchat.ad.bypass`, `nonchat.spam.bypass`) or adjust the rules.
 
 #### Filter Warns but Doesn't Block (or the other way)
 **Symptom:** A violation is reported, but the message still appears
 
-**Solution:** A filter blocks a message only if `block` is in its `actions`. Without it, the filter only warns and notifies:
+**Solution:** Since 1.6.7 blocking is set per rule with `block`. `block` in `actions` is ignored:
 ```yaml
 banned-words:
-  actions:
-    - block          # Remove for warn-only mode
-    - notify-staff
+  block: true        # false = warn-only mode
 ```
+
+#### Tier Actions Don't Run
+**Solution:**
+1. Check the console for `Invalid moderation tier`. Every tier needs `strikes` of `1` or more and an `expire` like `30s`, `10m`, `1h` or `7d`. Combined values like `1h30m` are not valid
+2. Only the heaviest reached tier runs. If the lowest tier needs 3 strikes, the first two violations only send the warning
+3. Strikes reset after the tier's `expire` passes without a violation of that kind. A short `expire` can reset progression before the next tier is reached
+4. Every kind of violation counts on its own. Caps strikes don't count towards the advertising tiers
+5. Commands run as the console. Test them by hand in the console first, without the leading `/`
+6. Set `debug: true` in `config.yml` and `/nonchat reload` to see a `[Moderation]` line for every strike and action
+
+#### Resetting a Player's Strikes
+**Solution:** There is no command for it. Stop the server, remove the player's UUID from `plugins/nonchat/strikes.yml` (or delete the file to reset everyone), and start the server again.
 
 #### Staff Don't Get Filter Notifications
 **Solution:**
-1. Add `notify-staff` to the filter's `actions`
+1. Add `notify-staff` to the `actions` of the tier that is reached. A rule with `tiers: []` never notifies staff
 2. Make sure `notify-message` is not empty
 3. Give staff the notify permission: `nonchat.wordblocker.notify`, `nonchat.caps.notify`, `nonchat.ad.notify`, or `nonchat.spam.notify`
 4. Console logging is controlled separately by `console-notify`
+
+#### moderation.yml Changes Ignored
+**Symptom:** After editing `moderation.yml`, the old rules still apply, or the default rules are used
+
+**Solution:** Check the console for `Could not load moderation.yml`. With a YAML error the file is not loaded: `/nonchat reload` keeps the last working rules, and a server start uses the default rules. Fix the syntax and run `/nonchat reload`.
 
 #### Caps Filter Too Aggressive
 **Symptom:** Normal messages blocked for "too many caps"
 
 **Solution:**
-Adjust caps filter settings:
+Adjust caps settings:
 ```yaml
-caps-filter:
+caps:
   enabled: true
   max-caps-percentage: 70  # Increase threshold
   min-length: 4            # Only check longer messages
@@ -426,7 +481,7 @@ caps-filter:
 **Solution:**
 Adjust repetitive message detection
 ```yaml
-anti-spam:
+spam:
   repetitive:
     enabled: true
     threshold: 3           # Increase threshold
@@ -461,6 +516,16 @@ format: "§cRed text"
 # Mixed formatting
 format: "&#FF0000§lBold Red §r§aGreen"
 ```
+
+#### Players' Click or Hover Tags Don't Work
+**Symptom:** After updating to 1.6.7, `<click:...>`, `<hover:...>` or `<insert:...>` typed by players show as text or do nothing, while colors still work
+
+**Solution:** Since 1.6.7 these tags need extra permissions on top of `nonchat.color`: `nonchat.format.click`, `nonchat.format.hover` and `nonchat.format.insertion` (default: op). Other tags such as `<font>` or `<key>` are never allowed in player messages. Formats in `config.yml` are not affected. See [Formatting in Player Messages](Configuration#formatting-in-player-messages).
+
+#### Players Can No Longer Color /me
+**Symptom:** Since 1.6.7, `/me` messages lose their colors
+
+**Solution:** `/me` now follows `nonchat.color`, like chat. Give the permission to players who should use colors there.
 
 #### Client Compatibility
 **Symptom:** Some players see colors, others don't
@@ -531,9 +596,9 @@ format: "&#FF0000§lBold Red §r§aGreen"
 ### Common Causes & Solutions
 
 #### Settings Changed After an Update
-**Symptom:** New options appeared in `config.yml`, or old filter options look different
+**Symptom:** New options appeared in `config.yml`, or old filter options look different or are gone
 
-**Solution:** When nonchat updates, it adds missing options and keeps your values. A copy of the old file is saved in `plugins/nonchat/backups/`. In 1.6.6, old `anti-ad.staff-notify` / `punish-command` settings are converted to `anti-ad.actions`. See [Configuration](Configuration). If you changed the `mentioned` language message or `private-chat.click-actions.reply-command`, move your text to `mentions.mention-message` / `receiver-reply-command` by hand.
+**Solution:** When nonchat updates, it adds missing options and keeps your values. This also applies to `moderation.yml` and, since 1.6.7, to the language files. A copy of the old file is saved in `plugins/nonchat/backups/`. In 1.6.7 the filter sections are moved from `config.yml` to `moderation.yml`, see [Upgrading from 1.6.6](Moderation#-upgrading-from-166). If you changed the `mentioned` language message or `private-chat.click-actions.reply-command`, move your text to `mentions.mention-message` / `receiver-reply-command` by hand.
 
 #### YAML Syntax Errors
 **Symptom:** Plugin fails to load or reset to defaults
